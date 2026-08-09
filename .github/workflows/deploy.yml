@@ -16,8 +16,8 @@ env:
   ECR_REPOSITORY: unblur/web
   ECS_CLUSTER: unblur
   ECS_SERVICE: web
-  NEXT_PUBLIC_API_BASE_URL: http://unblur-alb-1137302083.us-east-1.elb.amazonaws.com:8080
-  NEXT_PUBLIC_GD_SERVICE_WS_URL: http://unblur-alb-1137302083.us-east-1.elb.amazonaws.com:3012
+  NEXT_PUBLIC_API_BASE_URL: http://unblur-alb-1710702475.us-east-1.elb.amazonaws.com:8080
+  NEXT_PUBLIC_GD_SERVICE_WS_URL: http://unblur-alb-1710702475.us-east-1.elb.amazonaws.com:3012
 
 jobs:
   build-and-push:
