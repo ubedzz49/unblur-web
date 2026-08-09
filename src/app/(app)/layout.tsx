@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { useIsAdmin } from "@/lib/auth";
 import { AppShell } from "@/components/AppShell";
 
 function noopSubscribe() {
@@ -19,6 +20,7 @@ function useHydrated(): boolean {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const { isLoggedIn } = useAuth();
+  const isAdmin = useIsAdmin();
 
   // useAuth() reports isLoggedIn=false on the very first client render (its
   // useSyncExternalStore server snapshot can't see localStorage) -- redirecting on
@@ -27,10 +29,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const hydrated = useHydrated();
 
   useEffect(() => {
-    if (hydrated && !isLoggedIn) router.replace("/login");
-  }, [hydrated, isLoggedIn, router]);
+    if (!hydrated) return;
+    if (!isLoggedIn) {
+      router.replace("/login");
+    } else if (isAdmin) {
+      // an admin/superadmin account is for the admin dashboard only -- it should never
+      // land in the regular user-facing app, even by direct URL, same as the reverse
+      // guard in (admin)/layout.tsx that bounces a non-admin out of /admin
+      router.replace("/admin");
+    }
+  }, [hydrated, isLoggedIn, isAdmin, router]);
 
-  if (!hydrated || !isLoggedIn) return null;
+  if (!hydrated || !isLoggedIn || isAdmin) return null;
 
   return <AppShell>{children}</AppShell>;
 }
