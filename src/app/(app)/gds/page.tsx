@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useGdEligibility, useGds } from "@/lib/queries/gds";
 import { PageTransition } from "@/components/ui/PageTransition";
+import { Card, PageHeading, Pill } from "@/components/scoreboard/kit";
 import type { Gd } from "@/lib/api";
 
 function formatFee(cents: number): string {
@@ -22,61 +23,55 @@ export default function GdsPage() {
   return (
     <PageTransition>
       <div className="mx-auto max-w-[1000px] px-6 py-10">
-        <div className="mb-7 flex items-center justify-between gap-3">
-          <h1 className="text-fluid-title">Group discussions</h1>
-          {eligibility.data?.canOrganizeGD ? (
-            <Link
-              href="/gds/new"
-              className="rounded-lg px-5 py-3 text-[13.5px] font-semibold"
-              style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
-            >
-              Organize a GD
-            </Link>
-          ) : (
-            <span className="text-xs" style={{ color: "var(--dim)" }}>
-              Resolve 100+ minutes to organize a GD
-            </span>
-          )}
-        </div>
+        <PageHeading
+          title="Group discussions"
+          actions={
+            eligibility.data?.canOrganizeGD ? (
+              <Link
+                href="/gds/new"
+                className="rounded-lg px-5 py-3 text-[13.5px] font-semibold"
+                style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
+              >
+                Organize a GD
+              </Link>
+            ) : (
+              <span className="text-xs text-muted-foreground">Resolve 100+ minutes to organize a GD</span>
+            )
+          }
+        />
 
         {eligibility.isSuccess && !eligibility.data.canAttendGD && (
-          <p className="mb-5 text-sm" style={{ color: "var(--dim)" }}>
+          <p className="mb-5 text-sm text-muted-foreground">
             Attend a GD once you&apos;ve listened for 50+ minutes.
           </p>
         )}
 
-        {gds.isLoading && <p className="text-sm" style={{ color: "var(--dim)" }}>Loading GDs…</p>}
-        {gds.isError && <p className="text-sm" style={{ color: "var(--dim)" }}>Couldn&apos;t load GDs.</p>}
-        {gds.isSuccess && gds.data.length === 0 && <p className="text-sm" style={{ color: "var(--dim)" }}>No upcoming GDs yet.</p>}
+        {gds.isLoading && <p className="text-sm text-muted-foreground">Loading GDs…</p>}
+        {gds.isError && <p className="text-sm text-muted-foreground">Couldn&apos;t load GDs.</p>}
+        {gds.isSuccess && gds.data.length === 0 && <p className="text-sm text-muted-foreground">No upcoming GDs yet.</p>}
 
         <div className="grid grid-cols-1 gap-4.5 sm:grid-cols-2">
           {gds.data?.map((gd: Gd) => (
-            <Link
-              key={gd.id}
-              href={`/gds/${gd.id}`}
-              className="block rounded-2xl border p-5.5"
-              style={{ borderColor: "var(--line)", background: "var(--surface)" }}
-            >
-              <span
-                className="mb-3 inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold"
-                style={{ background: "var(--violet-dim)", color: "var(--violet)" }}
-              >
-                {gd.status === "live" ? "Live now" : new Date(gd.scheduledAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-              </span>
-              <h3 className="mb-2.5 text-[17px] font-semibold">{gd.topic}</h3>
-              <div className="mb-4 flex flex-wrap gap-3.5 text-xs" style={{ color: "var(--dim)" }}>
-                <span>{gd.durationMins} min</span>
-                <span>{speakingCapMins(gd.durationMins)} min speaking cap each</span>
-                <span>Max 3 speakers</span>
-              </div>
-              <div className="flex items-center justify-between border-t pt-3.5" style={{ borderColor: "var(--line)" }}>
-                <span className="text-[13.5px] font-semibold" style={{ color: gd.entryFeeCents === 0 ? "var(--dim)" : "var(--green)" }}>
-                  {formatFee(gd.entryFeeCents)}
-                </span>
-                <span className="rounded-lg px-4 py-2 text-[12.5px] font-semibold" style={{ background: "var(--violet)", color: "var(--ink-strong)" }}>
-                  {gd.status === "live" ? "Join" : "View"}
-                </span>
-              </div>
+            <Link key={gd.id} href={`/gds/${gd.id}`}>
+              <Card interactive className="p-5.5">
+                <Pill tone={gd.status === "live" ? "live" : "gold"} className="mb-3">
+                  {gd.status === "live" ? "Live now" : new Date(gd.scheduledAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                </Pill>
+                <h3 className="mb-2.5 text-[17px] font-semibold">{gd.topic}</h3>
+                <div className="mb-4 flex flex-wrap gap-3.5 text-xs text-muted-foreground">
+                  <span>{gd.durationMins} min</span>
+                  <span>{speakingCapMins(gd.durationMins)} min speaking cap each</span>
+                  <span>Max 3 speakers</span>
+                </div>
+                <div className="flex items-center justify-between border-t border-border pt-3.5">
+                  <span className={gd.entryFeeCents === 0 ? "text-[13.5px] font-semibold text-muted-foreground" : "text-[13.5px] font-semibold text-[color:var(--green)]"}>
+                    {formatFee(gd.entryFeeCents)}
+                  </span>
+                  <span className="rounded-lg px-4 py-2 text-[12.5px] font-semibold" style={{ background: "var(--violet)", color: "var(--ink-strong)" }}>
+                    {gd.status === "live" ? "Join" : "View"}
+                  </span>
+                </div>
+              </Card>
             </Link>
           ))}
         </div>

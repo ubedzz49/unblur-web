@@ -14,7 +14,6 @@ import { useToast } from "@/components/ui/Toast";
 import { RegisterPanel } from "@/components/scoreboard/register-panel";
 import { confirmPayment } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
-import shared from "../../../shared.module.css";
 
 const RULES = [
   { icon: Users, title: "Max 3 speakers", desc: "Only three people hold the mic at once." },
@@ -124,8 +123,8 @@ export default function GdDetailPage() {
   const [secondUserId, setSecondUserId] = useState("");
   const [thirdUserId, setThirdUserId] = useState("");
 
-  if (gd.isLoading) return <p className={shared.muted} style={{ padding: "32px 0" }}>Loading…</p>;
-  if (gd.isError || !gd.data) return <p className={shared.error} style={{ padding: "32px 0" }}>Couldn&apos;t load this GD.</p>;
+  if (gd.isLoading) return <p className="text-sm text-muted-foreground" style={{ padding: "32px 0" }}>Loading…</p>;
+  if (gd.isError || !gd.data) return <p className="text-sm text-destructive" style={{ padding: "32px 0" }}>Couldn&apos;t load this GD.</p>;
 
   const isOrganizer = me.data?.id === gd.data.organizerUserId;
 
@@ -169,7 +168,7 @@ export default function GdDetailPage() {
   return (
     <PageTransition>
       <section style={{ padding: "32px 0" }}>
-        <h1 className={shared.heading}>{gd.data.topic}</h1>
+        <h1 className="text-fluid-title">{gd.data.topic}</h1>
         <Card className="p-5">
           <div className="mb-3">
             <Pill tone={gd.data.status === "live" ? "live" : gd.data.status === "cancelled" ? "danger" : "outline"}>
@@ -177,9 +176,9 @@ export default function GdDetailPage() {
               {gd.data.status.replace("_", " ")}
             </Pill>
           </div>
-          <p className={shared.muted}>{new Date(gd.data.scheduledAt).toLocaleString()}</p>
-          <p className={shared.muted}>{gd.data.durationMins} minutes</p>
-          <p className={`${shared.muted} mb-4`}>
+          <p className="text-sm text-muted-foreground">{new Date(gd.data.scheduledAt).toLocaleString()}</p>
+          <p className="text-sm text-muted-foreground">{gd.data.durationMins} minutes</p>
+          <p className="mb-4 text-sm text-muted-foreground">
             {gd.data.entryFeeCents === 0 ? "Free" : `₹${(gd.data.entryFeeCents / 100).toFixed(0)} entry fee`}
           </p>
 
@@ -308,7 +307,7 @@ export default function GdDetailPage() {
                   {results.data.results.map((r, i) => (
                     <div key={r.userId} className="flex items-center justify-between">
                       <span className="font-bold">
-                        {i === 0 ? <Pill tone="gold">#1</Pill> : <span className={shared.muted}>#{i + 1}</span>}{" "}
+                        {i === 0 ? <Pill tone="gold">#1</Pill> : <span className="text-sm text-muted-foreground">#{i + 1}</span>}{" "}
                         {r.userId === me.data?.id ? "You" : r.userId}
                       </span>
                       <span className="num font-semibold">{r.points.toFixed(1)} pts</span>

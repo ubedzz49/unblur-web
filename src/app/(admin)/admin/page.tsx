@@ -8,7 +8,6 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { Card, Pill } from "@/components/scoreboard/kit";
 import { PageHeader, PillTabs, ConfirmModal, Panel } from "@/components/admin/AdminKit";
-import { LockedPage } from "@/components/admin/LockedPage";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { ApiError, ComplaintOutcome, AdminRole } from "@/lib/api";
 import { useIsSuperadmin } from "@/lib/auth";
@@ -19,8 +18,13 @@ import {
   useAdminAiNotes,
   useAdminComplaintRecording,
   useAdminComplaints,
+  useAdminDoubts,
   useAdminExpertiseOptions,
   useAdminGds,
+  useAdminLogLevels,
+  useAdminPayouts,
+  useAdminResolverLeaderboard,
+  useAdminRevenue,
   useAdminSeminars,
   useAdminUsers,
   useAdminUsersList,
@@ -37,6 +41,7 @@ import {
   useRetryAdminAiNotes,
   useRevokeAdminUser,
   useSendAdminNotification,
+  useSetAdminLogLevel,
   useUnblockAdminUser,
   useUpdateGatewayRoutes,
 } from "@/lib/queries/admin";
@@ -118,35 +123,6 @@ function OverviewSection({ onNavigate }: { onNavigate: (s: Section) => void }) {
             </button>
           </div>
         </Panel>
-      </div>
-
-      <div style={{ fontSize: 13, color: "var(--dim)", textTransform: "uppercase", letterSpacing: "0.04em", margin: "34px 0 16px" }}>
-        Where this dashboard is heading
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
-        {[
-          { title: "Revenue dashboard", body: "Platform fees by day, week, and product line, plus a payout ledger with hold and failure reasons." },
-          { title: "Live ops", body: "See active sessions in real time, force end a session, or silently join a GD to enforce speaking rules." },
-          { title: "Growth and quality reports", body: "Time to first offer, acceptance rate, a sortable resolver leaderboard, exportable as CSV." },
-        ].map((card) => (
-          <div key={card.title} style={{ background: "var(--surface)", border: "1px dashed var(--line)", borderRadius: 14, padding: 18, opacity: 0.75 }}>
-            <h4 style={{ fontSize: 13.5, marginBottom: 6 }}>{card.title}</h4>
-            <p style={{ fontSize: 12, color: "var(--dim)" }}>{card.body}</p>
-            <span
-              style={{
-                marginTop: 10,
-                display: "inline-block",
-                fontSize: 9,
-                background: "var(--surface-2)",
-                color: "var(--dim)",
-                padding: "2px 6px",
-                borderRadius: 100,
-              }}
-            >
-              Needs backend
-            </span>
-          </div>
-        ))}
       </div>
     </div>
   );
@@ -1264,105 +1240,279 @@ function SectionContent({ section, setSection }: { section: Section; setSection:
       return <AccessControlSection onNavigate={setSection} />;
     case "audit-log":
       return <AuditLogSection />;
-    case "moderation-queue":
-      return (
-        <LockedPage
-          title="Moderation queue"
-          intro="This section is reserved in the navigation so it slots in without a redesign once the backend supports it. It is not built against real data yet."
-          gapTitle="Waiting on a moderation signal"
-          gapDetail="Complaints already flow through Trust and safety once a user reports something, but there is no automated flagging of doubt posts or chat content before that happens. A moderation queue needs a detection signal (keyword rules or a model) feeding a review list, and that pipeline doesn't exist yet."
-          previewKpis={[
-            { value: "—", label: "flagged today" },
-            { value: "—", label: "auto-hidden posts" },
-            { value: "—", label: "appeals pending" },
-          ]}
-          availableTitle="What you can already do today"
-          availableBody="User-reported issues on a specific booking already reach you through Trust and safety, Complaints. That covers the reactive case; this page is for proactive, automated detection across all content."
-        />
-      );
     case "revenue":
-      return (
-        <LockedPage
-          title="Revenue dashboard"
-          intro="This section is reserved in the navigation so it slots in without a redesign once the backend supports it. It is not built against real data yet."
-          gapTitle="Waiting on backend aggregation"
-          gapDetail="Individual payment and payout records already exist per booking, there is currently no aggregate view across them by day, product line, or reason. Someone needs to confirm this is being built before this page goes further than a shape."
-          previewKpis={[
-            { value: "₹—", label: "platform fees this month" },
-            { value: "₹—", label: "held or withheld payouts" },
-            { value: "₹—", label: "total refunded this month" },
-          ]}
-          availableTitle="What you can already do today"
-          availableBody="Per-booking refunds tied to a complaint live under Trust and safety, Complaints. That covers the individual correction case, this page is for the aggregate view across all of them at once."
-        />
-      );
+      return <RevenueSection />;
     case "payouts":
-      return (
-        <LockedPage
-          title="Payout ledger"
-          intro="This section is reserved in the navigation so it slots in without a redesign once the backend supports it. It is not built against real data yet."
-          gapTitle="Waiting on a ledger view"
-          gapDetail="Payout records exist per booking in the payments service, but there is no endpoint that lists payout runs, holds, or failure reasons together in one place. That aggregation doesn't exist yet, so there's nothing real to show here."
-          previewKpis={[
-            { value: "—", label: "pending payouts" },
-            { value: "—", label: "held payouts" },
-            { value: "—", label: "failed payouts this week" },
-          ]}
-          availableTitle="What you can already do today"
-          availableBody="A single booking's payout can already be corrected by refunding it from Trust and safety, Complaints. This page is for seeing every payout's state at once, not fixing one at a time."
-        />
-      );
+      return <PayoutsSection />;
     case "doubts":
-      return (
-        <LockedPage
-          title="Doubts"
-          intro="This section is reserved in the navigation so it slots in without a redesign once the backend supports it. It is not built against real data yet."
-          gapTitle="Waiting on an admin-facing doubts endpoint"
-          gapDetail="Doubts students post already live in the doubts service, but there is no admin endpoint to list, search, or remove one directly. Today, a problematic doubt only gets handled indirectly, through a complaint or a support request."
-          previewKpis={[
-            { value: "—", label: "doubts posted today" },
-            { value: "—", label: "doubts removed this week" },
-            { value: "—", label: "reports on doubts" },
-          ]}
-          availableTitle="What you can already do today"
-          availableBody="The subjects and levels a doubt can be tagged with are managed under Content, Taxonomy. That's the closest existing control until doubts get a direct admin view."
-        />
-      );
-    case "live-ops":
-      return (
-        <LockedPage
-          title="Live ops"
-          intro="This section is reserved in the navigation so it slots in without a redesign once the backend supports it. It is not built against real data yet."
-          gapTitle="Waiting on a real-time session feed"
-          gapDetail="Session state for in-progress bookings and GDs lives in their respective services already, but there is no real-time admin feed of what's live right now, and no force-end or silent-join action wired up to it."
-          previewKpis={[
-            { value: "—", label: "live sessions right now" },
-            { value: "—", label: "live GDs right now" },
-            { value: "—", label: "resolvers currently active" },
-          ]}
-          availableTitle="What you can already do today"
-          availableBody="Scheduled (not-yet-live) seminars and GDs can already be cancelled with a full refund from Sessions, Seminars and GDs. This page is for sessions that are already in progress."
-        />
-      );
+      return <DoubtsSection />;
     case "reports":
-      return (
-        <LockedPage
-          title="Growth and quality reports"
-          intro="This section is reserved in the navigation so it slots in without a redesign once the backend supports it. It is not built against real data yet."
-          gapTitle="Waiting on a reporting job"
-          gapDetail="Time to first offer, acceptance rate, and a resolver leaderboard are cross-booking aggregates that need a scheduled reporting job, not a live query on demand. That job doesn't run today, so there's no real data to source these numbers from."
-          previewKpis={[
-            { value: "—", label: "avg time to first offer" },
-            { value: "—", label: "acceptance rate" },
-            { value: "—", label: "top resolver score" },
-          ]}
-          availableTitle="What you can already do today"
-          availableBody="Every admin action taken so far is already visible, one row at a time, under Other, Audit log. It's not a report, but it's real and current."
-        />
-      );
+      return <ReportsSection />;
+    case "logging":
+      return <LoggingSection />;
     default:
       return null;
   }
+}
+
+function centsToRupees(cents: number): string {
+  return `₹${(cents / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+}
+
+function RevenueSection() {
+  const revenue = useAdminRevenue();
+  const rows = revenue.data ?? [];
+  const totalFeeCents = rows.reduce((sum, r) => sum + r.totalFeeCents, 0);
+  const totalCount = rows.reduce((sum, r) => sum + r.count, 0);
+
+  return (
+    <div>
+      <PageHeader title="Revenue dashboard" />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 16, marginBottom: 24 }}>
+        <Panel><b style={{ fontFamily: "var(--font-numeric)", fontSize: 24, fontWeight: 700 }}>{centsToRupees(totalFeeCents)}</b><span className={shared.muted}> platform fees, all time</span></Panel>
+        <Panel><b style={{ fontFamily: "var(--font-numeric)", fontSize: 24, fontWeight: 700 }}>{totalCount}</b><span className={shared.muted}> completed transactions</span></Panel>
+        <Panel><b style={{ fontFamily: "var(--font-numeric)", fontSize: 24, fontWeight: 700 }}>{rows.length}</b><span className={shared.muted}> day/type rows</span></Panel>
+      </div>
+
+      {revenue.isLoading && <Skeleton height={200} />}
+      {revenue.isError && <p className={shared.error}>Couldn&apos;t load revenue data.</p>}
+      {revenue.isSuccess && (
+        <div style={{ overflowX: "auto", border: "1px solid var(--line)", borderRadius: 14, background: "var(--surface)", padding: "4px 12px" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <thead>
+              <tr style={{ textAlign: "left", borderBottom: "1px solid var(--line)" }}>
+                <th style={{ padding: 8 }}>Day</th>
+                <th style={{ padding: 8 }}>Type</th>
+                <th style={{ padding: 8 }}>Platform fee</th>
+                <th style={{ padding: 8 }}>Transactions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={`${r.day}-${r.type}`} style={{ borderBottom: "1px solid var(--line)" }}>
+                  <td style={{ padding: 8 }}>{r.day}</td>
+                  <td style={{ padding: 8 }} className={shared.muted}>{r.type}</td>
+                  <td style={{ padding: 8 }}>{centsToRupees(r.totalFeeCents)}</td>
+                  <td style={{ padding: 8 }}>{r.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {rows.length === 0 && <p className={shared.muted}>No completed transactions yet.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PayoutsSection() {
+  const [statusTab, setStatusTab] = useState<"all" | "pending" | "held" | "completed" | "failed" | "withheld">("all");
+  const payouts = useAdminPayouts(statusTab === "all" ? undefined : statusTab);
+  const rows = payouts.data ?? [];
+
+  return (
+    <div>
+      <PageHeader title="Payout ledger" />
+      <PillTabs
+        tabs={[
+          { key: "all", label: "All" },
+          { key: "pending", label: "Pending" },
+          { key: "held", label: "Held" },
+          { key: "completed", label: "Completed" },
+          { key: "withheld", label: "Withheld" },
+          { key: "failed", label: "Failed" },
+        ]}
+        active={statusTab}
+        onChange={setStatusTab}
+      />
+      {payouts.isLoading && <Skeleton height={200} />}
+      {payouts.isError && <p className={shared.error}>Couldn&apos;t load payouts.</p>}
+      {payouts.isSuccess && (
+        <div style={{ overflowX: "auto", border: "1px solid var(--line)", borderRadius: 14, background: "var(--surface)", padding: "4px 12px" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <thead>
+              <tr style={{ textAlign: "left", borderBottom: "1px solid var(--line)" }}>
+                <th style={{ padding: 8 }}>User</th>
+                <th style={{ padding: 8 }}>Amount</th>
+                <th style={{ padding: 8 }}>Status</th>
+                <th style={{ padding: 8 }}>Hold until</th>
+                <th style={{ padding: 8 }}>Created</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((p) => (
+                <tr key={p.id} style={{ borderBottom: "1px solid var(--line)" }}>
+                  <td style={{ padding: 8 }} className={shared.muted}>{p.userId}</td>
+                  <td style={{ padding: 8 }}>{centsToRupees(p.amountCents)}</td>
+                  <td style={{ padding: 8 }}><Pill tone={p.status === "completed" ? "success" : p.status === "failed" || p.status === "withheld" ? "danger" : "neutral"}>{p.status}</Pill></td>
+                  <td style={{ padding: 8 }} className={shared.muted}>{p.holdUntil ? new Date(p.holdUntil).toLocaleString() : "—"}</td>
+                  <td style={{ padding: 8 }} className={shared.muted}>{new Date(p.createdAt).toLocaleDateString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {rows.length === 0 && <p className={shared.muted}>No payouts in this status.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function DoubtsSection() {
+  const [statusTab, setStatusTab] = useState<"all" | "open" | "resolved" | "closed">("all");
+  const doubts = useAdminDoubts(statusTab === "all" ? undefined : statusTab);
+  const rows = doubts.data ?? [];
+
+  return (
+    <div>
+      <PageHeader title="Doubts" />
+      <PillTabs
+        tabs={[
+          { key: "all", label: "All" },
+          { key: "open", label: "Open" },
+          { key: "resolved", label: "Resolved" },
+          { key: "closed", label: "Closed" },
+        ]}
+        active={statusTab}
+        onChange={setStatusTab}
+      />
+      {doubts.isLoading && <Skeleton height={200} />}
+      {doubts.isError && <p className={shared.error}>Couldn&apos;t load doubts.</p>}
+      {doubts.isSuccess && (
+        <div style={{ overflowX: "auto", border: "1px solid var(--line)", borderRadius: 14, background: "var(--surface)", padding: "4px 12px" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <thead>
+              <tr style={{ textAlign: "left", borderBottom: "1px solid var(--line)" }}>
+                <th style={{ padding: 8 }}>Title</th>
+                <th style={{ padding: 8 }}>Status</th>
+                <th style={{ padding: 8 }}>Posted</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((d) => (
+                <tr key={d.id} style={{ borderBottom: "1px solid var(--line)" }}>
+                  <td style={{ padding: 8 }}>{d.title}</td>
+                  <td style={{ padding: 8 }}><Pill tone={d.status === "open" ? "neutral" : d.status === "resolved" ? "success" : "danger"}>{d.status}</Pill></td>
+                  <td style={{ padding: 8 }} className={shared.muted}>{new Date(d.createdAt).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {rows.length === 0 && <p className={shared.muted}>No doubts in this status.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ReportsSection() {
+  const leaderboard = useAdminResolverLeaderboard(20);
+  const rows = leaderboard.data ?? [];
+
+  return (
+    <div>
+      <PageHeader title="Reports" />
+      <p className={shared.muted} style={{ marginBottom: 16 }}>
+        Resolver leaderboard, ranked by lifetime minutes resolved.
+      </p>
+      {leaderboard.isLoading && <Skeleton height={200} />}
+      {leaderboard.isError && <p className={shared.error}>Couldn&apos;t load the leaderboard.</p>}
+      {leaderboard.isSuccess && (
+        <div style={{ overflowX: "auto", border: "1px solid var(--line)", borderRadius: 14, background: "var(--surface)", padding: "4px 12px" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <thead>
+              <tr style={{ textAlign: "left", borderBottom: "1px solid var(--line)" }}>
+                <th style={{ padding: 8 }}>#</th>
+                <th style={{ padding: 8 }}>Resolver</th>
+                <th style={{ padding: 8 }}>Minutes resolved</th>
+                <th style={{ padding: 8 }}>Avg rating</th>
+                <th style={{ padding: 8 }}>GD points</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, i) => (
+                <tr key={r.userId} style={{ borderBottom: "1px solid var(--line)" }}>
+                  <td style={{ padding: 8 }} className={shared.muted}>{i + 1}</td>
+                  <td style={{ padding: 8 }}>{r.name ?? r.userId}</td>
+                  <td style={{ padding: 8 }}>{r.minutesResolved}</td>
+                  <td style={{ padding: 8 }}>{r.ratingCount > 0 ? r.avgRating.toFixed(1) : "—"}</td>
+                  <td style={{ padding: 8 }}>{r.gdPoints.toFixed(1)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {rows.length === 0 && <p className={shared.muted}>No resolvers with any minutes yet.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const LOG_LEVELS = ["info", "debug", "error"] as const;
+
+function LoggingSection() {
+  const { showToast } = useToast();
+  const levels = useAdminLogLevels();
+  const setLevel = useSetAdminLogLevel();
+  const rows = levels.data ?? [];
+
+  async function handleChange(service: string, level: string) {
+    try {
+      await setLevel.mutateAsync({ service, level });
+      showToast(`${service} log level set to ${level}`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : "Couldn't change that service's log level.", "error");
+    }
+  }
+
+  return (
+    <div>
+      <PageHeader title="Logging" />
+      <p className={shared.muted} style={{ marginBottom: 16 }}>
+        Runtime-mutable verbosity per service — no redeploy needed. This project&apos;s severity ordering is
+        info (most verbose) &lt; debug &lt; error (least verbose).
+      </p>
+      {levels.isLoading && <Skeleton height={200} />}
+      {levels.isError && <p className={shared.error}>Couldn&apos;t load log levels.</p>}
+      {levels.isSuccess && (
+        <div style={{ overflowX: "auto", border: "1px solid var(--line)", borderRadius: 14, background: "var(--surface)", padding: "4px 12px" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
+            <thead>
+              <tr style={{ textAlign: "left", borderBottom: "1px solid var(--line)" }}>
+                <th style={{ padding: 8 }}>Service</th>
+                <th style={{ padding: 8 }}>Current level</th>
+                <th style={{ padding: 8 }}>Change</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((s) => (
+                <tr key={s.service} style={{ borderBottom: "1px solid var(--line)" }}>
+                  <td style={{ padding: 8 }}>{s.service}</td>
+                  <td style={{ padding: 8 }}>
+                    {s.level ? <Pill tone="neutral">{s.level}</Pill> : <Pill tone="danger">unreachable</Pill>}
+                  </td>
+                  <td style={{ padding: 8, display: "flex", gap: 6 }}>
+                    {LOG_LEVELS.map((lvl) => (
+                      <Button
+                        key={lvl}
+                        type="button"
+                        variant={s.level === lvl ? "primary" : "secondary"}
+                        style={{ width: "auto", padding: "4px 10px", fontSize: 12 }}
+                        disabled={setLevel.isPending || !s.level}
+                        onClick={() => handleChange(s.service, lvl)}
+                      >
+                        {lvl}
+                      </Button>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function AdminDashboardPage() {

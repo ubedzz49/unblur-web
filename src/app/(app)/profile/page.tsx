@@ -12,6 +12,8 @@ import { Avatar } from "@/components/ui/Avatar";
 import { ExpertisePicker } from "@/components/ExpertisePicker";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { useTranslation } from "@/lib/i18n/context";
+import { Card, ProgressMeter, SectionLabel, StatStrip } from "@/components/scoreboard/kit";
+import { cn } from "@/lib/utils";
 
 /** Merges what the app used to split into separate Profile and Settings pages into
  * ONE dashboard per profile-dashboard.html: identity header, stat strip, eligibility
@@ -52,7 +54,7 @@ export default function ProfilePage() {
   if (me.isError || !me.data) {
     return (
       <PageTransition>
-        <p className="px-6 py-10" style={{ color: "var(--red)" }}>
+        <p className="px-6 py-10 text-destructive">
           Couldn&apos;t load your profile. Try refreshing the page.
         </p>
       </PageTransition>
@@ -120,10 +122,10 @@ export default function ProfilePage() {
               onInvalidFile={(message) => showToast(message, "error")}
             />
             <div>
-              <h1 className="text-[22px] font-semibold" style={{ fontFamily: "var(--font-fraunces)" }}>
+              <h1 className="text-fluid-title">
                 {me.data.name || "Your profile"}
               </h1>
-              <p className="text-[13.5px]" style={{ color: "var(--dim)" }}>
+              <p className="text-[13.5px] text-muted-foreground">
                 {me.data.email ?? me.data.phone ?? "Member since " + new Date(me.data.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })}
               </p>
             </div>
@@ -131,61 +133,56 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={() => setEditing((v) => !v)}
-            className="rounded-lg border px-4.5 py-2.5 text-[13px]"
-            style={{ borderColor: "var(--line)", color: "var(--paper)" }}
+            className="rounded-lg border border-border px-4.5 py-2.5 text-[13px] text-foreground"
           >
             {editing ? "Cancel" : "Edit profile"}
           </button>
         </div>
 
         {editing && (
-          <form onSubmit={handleSaveIdentity} className="mb-8 rounded-2xl border p-5" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
-            <label className="mb-1.5 block text-xs" style={{ color: "var(--dim)" }} htmlFor="profile-name">Name</label>
-            <input
-              id="profile-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="mb-4 w-full rounded-lg border px-3.5 py-2.5 text-sm"
-              style={{ borderColor: "var(--line)", background: "var(--surface-2)", color: "var(--paper)" }}
-            />
-            <label className="mb-1.5 block text-xs" style={{ color: "var(--dim)" }} htmlFor="profile-bio">Bio</label>
-            <textarea
-              id="profile-bio"
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              rows={3}
-              className="mb-4 w-full rounded-lg border px-3.5 py-2.5 text-sm"
-              style={{ borderColor: "var(--line)", background: "var(--surface-2)", color: "var(--paper)" }}
-            />
-            <button
-              type="submit"
-              disabled={updateProfile.isPending}
-              className="rounded-lg px-4.5 py-2.5 text-sm font-semibold"
-              style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
-            >
-              Save changes
-            </button>
-          </form>
+          <Card className="mb-8 p-5">
+            <form onSubmit={handleSaveIdentity}>
+              <label className="mb-1.5 block text-xs text-muted-foreground" htmlFor="profile-name">Name</label>
+              <input
+                id="profile-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="mb-4 w-full rounded-lg border border-border bg-muted px-3.5 py-2.5 text-sm text-foreground"
+              />
+              <label className="mb-1.5 block text-xs text-muted-foreground" htmlFor="profile-bio">Bio</label>
+              <textarea
+                id="profile-bio"
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                rows={3}
+                className="mb-4 w-full rounded-lg border border-border bg-muted px-3.5 py-2.5 text-sm text-foreground"
+              />
+              <button
+                type="submit"
+                disabled={updateProfile.isPending}
+                className="rounded-lg px-4.5 py-2.5 text-sm font-semibold"
+                style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
+              >
+                Save changes
+              </button>
+            </form>
+          </Card>
         )}
 
         {/* Stat strip */}
-        <div className="mb-9 flex overflow-hidden rounded-[14px] border" style={{ borderColor: "var(--line)", background: "var(--line)", gap: 1 }}>
-          {[
+        <StatStrip
+          className="mb-9"
+          stats={[
             { value: minutesResolved, label: "minutes resolved" },
             { value: stats && stats.ratingCount > 0 ? avgRating.toFixed(1) : "—", label: "average rating" },
             { value: minutesListener, label: "minutes as listener" },
             { value: gdPoints, label: "GD score" },
-          ].map((s) => (
-            <div key={s.label} className="flex-1 p-5 text-center" style={{ background: "var(--surface)" }}>
-              <div className="num text-2xl font-bold" style={{ color: "var(--violet)" }}>{s.value}</div>
-              <div className="text-[11.5px]" style={{ color: "var(--dim)" }}>{s.label}</div>
-            </div>
-          ))}
-        </div>
+          ]}
+        />
 
         {/* Eligibility */}
-        <div className="mb-4 text-[13px] font-medium uppercase tracking-wide" style={{ color: "var(--dim)" }}>Eligibility</div>
-        <div className="mb-9 rounded-[14px] border p-5.5" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
+        <SectionLabel>Eligibility</SectionLabel>
+        <Card className="mb-9 p-5.5">
           <EligibilityRow
             label="Host a seminar"
             met={canHostSeminar}
@@ -205,17 +202,17 @@ export default function ProfilePage() {
             pct={Math.min(100, (minutesListener / 50) * 100)}
             last
           />
-        </div>
+        </Card>
 
         {/* Expertise */}
-        <div className="mb-4 text-[13px] font-medium uppercase tracking-wide" style={{ color: "var(--dim)" }}>Your expertise</div>
+        <SectionLabel>Your expertise</SectionLabel>
         <div className="mb-9">
           <ExpertisePicker />
         </div>
 
         {/* Settings */}
-        <div className="mb-4 text-[13px] font-medium uppercase tracking-wide" style={{ color: "var(--dim)" }}>Settings</div>
-        <div className="mb-4 rounded-[14px] border p-1.5" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
+        <SectionLabel>Settings</SectionLabel>
+        <Card className="mb-4 p-1.5">
           <SettingRow title="AI notes and transcripts" desc="Applies to future sessions only, not ones already completed.">
             <button
               type="button"
@@ -232,28 +229,27 @@ export default function ProfilePage() {
             </button>
           </SettingRow>
           <SettingRow title="Password" desc="Change your account password.">
-            <Link href="/change-password" className="text-[13px] font-semibold" style={{ color: "var(--violet)" }}>
+            <Link href="/change-password" className="text-[13px] font-semibold text-primary">
               Change
             </Link>
           </SettingRow>
           <SettingRow title="Payouts" desc="View your payout history and pending holds.">
-            <Link href="/requests" className="text-[13px] font-semibold" style={{ color: "var(--violet)" }}>
+            <Link href="/requests" className="text-[13px] font-semibold text-primary">
               View
             </Link>
           </SettingRow>
           <SettingRow title="Language" desc="Choose which language Unblur is shown in." last>
             <span />
           </SettingRow>
-        </div>
-        <div className="mb-9 rounded-[14px] border p-5" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
+        </Card>
+        <Card className="mb-9 p-5">
           <LanguagePicker />
-        </div>
+        </Card>
 
         <button
           type="button"
           onClick={handleLogout}
-          className="rounded-lg border px-4.5 py-2.5 text-sm"
-          style={{ borderColor: "var(--line)", color: "var(--red)" }}
+          className="rounded-lg border border-border px-4.5 py-2.5 text-sm text-destructive"
         >
           {t("settings.logout")}
         </button>
@@ -279,24 +275,19 @@ function EligibilityRow({
     <div className={last ? "" : "mb-5"}>
       <div className="mb-2 flex justify-between text-[13.5px]">
         <span>{label}</span>
-        <span className="text-xs" style={{ color: met ? "var(--green)" : "var(--dim)" }}>{statusText}</span>
+        <span className={cn("text-xs", met ? "text-[color:var(--green)]" : "text-muted-foreground")}>{statusText}</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full" style={{ background: "#242233" }}>
-        <div className="h-full rounded-full" style={{ width: `${pct}%`, background: met ? "var(--green)" : "var(--violet)" }} />
-      </div>
+      <ProgressMeter value={pct} max={100} tone={met ? "success" : "gold"} />
     </div>
   );
 }
 
 function SettingRow({ title, desc, children, last }: { title: string; desc: string; children: React.ReactNode; last?: boolean }) {
   return (
-    <div
-      className="flex items-center justify-between gap-4 px-4 py-4"
-      style={last ? undefined : { borderBottom: "1px solid var(--line)" }}
-    >
+    <div className={cn("flex items-center justify-between gap-4 px-4 py-4", !last && "border-b border-border")}>
       <div>
         <h4 className="mb-1 text-sm font-semibold">{title}</h4>
-        <p className="text-xs" style={{ color: "var(--dim)" }}>{desc}</p>
+        <p className="text-xs text-muted-foreground">{desc}</p>
       </div>
       {children}
     </div>

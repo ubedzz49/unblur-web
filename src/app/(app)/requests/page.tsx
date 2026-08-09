@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PageTransition } from "@/components/ui/PageTransition";
-import { Card, Pill } from "@/components/scoreboard/kit";
+import { Card, EmptyState, PageHeading, Pill, Tabs } from "@/components/scoreboard/kit";
 import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
@@ -375,45 +375,26 @@ export default function RequestsPage() {
   return (
     <PageTransition>
       <section className="py-8">
-        <h1 className="mb-3.5 text-3xl font-semibold leading-tight sm:text-4xl">Requests</h1>
+        <PageHeading title="Requests" />
 
-        <div className="mb-5 flex gap-1 border-b border-border" role="tablist">
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              type="button"
-              role="tab"
-              aria-selected={tab === t.key}
-              onClick={() => setTab(t.key)}
-              className={cn(
-                "-mb-px min-h-11 border-b-2 px-3.5 py-2.5 text-sm font-extrabold",
-                tab === t.key
-                  ? "border-primary text-foreground"
-                  : "border-transparent text-muted-foreground",
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <Tabs tabs={tabs} active={tab} onChange={setTab} variant="underline" />
 
         {tab === "forMyDoubts" && (
           <>
             {myDoubts.isLoading && <Skeleton height={80} style={{ marginBottom: 12 }} />}
             {myDoubts.isError && (
-              <Card className="p-4">
-                <h3 className="mb-1 font-extrabold">Couldn&apos;t load your doubts</h3>
-                <p className="mb-3 text-sm text-muted-foreground">Something went wrong reaching the server.</p>
-                <Button type="button" onClick={() => myDoubts.refetch()}>
-                  Try again
-                </Button>
-              </Card>
+              <EmptyState
+                title="Couldn't load your doubts"
+                description="Something went wrong reaching the server."
+                action={
+                  <Button type="button" onClick={() => myDoubts.refetch()}>
+                    Try again
+                  </Button>
+                }
+              />
             )}
             {myDoubts.isSuccess && myDoubts.data.length === 0 && (
-              <Card className="p-4">
-                <h3 className="mb-1 font-extrabold">No doubts posted yet</h3>
-                <p className="text-sm text-muted-foreground">Post a doubt to start receiving offers to help.</p>
-              </Card>
+              <EmptyState title="No doubts posted yet" description="Post a doubt to start receiving offers to help." />
             )}
             {myDoubts.isSuccess &&
               myDoubts.data.length > 0 &&
@@ -425,19 +406,21 @@ export default function RequestsPage() {
           <>
             {sentRequests.isLoading && <Skeleton height={80} style={{ marginBottom: 12 }} />}
             {sentRequests.isError && (
-              <Card className="p-4">
-                <h3 className="mb-1 font-extrabold">Couldn&apos;t load your sent offers</h3>
-                <p className="mb-3 text-sm text-muted-foreground">Something went wrong reaching the server.</p>
-                <Button type="button" onClick={() => sentRequests.refetch()}>
-                  Try again
-                </Button>
-              </Card>
+              <EmptyState
+                title="Couldn't load your sent offers"
+                description="Something went wrong reaching the server."
+                action={
+                  <Button type="button" onClick={() => sentRequests.refetch()}>
+                    Try again
+                  </Button>
+                }
+              />
             )}
             {sentRequests.isSuccess && sentRequests.data.length === 0 && (
-              <Card className="p-4">
-                <h3 className="mb-1 font-extrabold">You haven&apos;t offered to help with anything yet</h3>
-                <p className="text-sm text-muted-foreground">Offers you send from the feed show up here.</p>
-              </Card>
+              <EmptyState
+                title="You haven't offered to help with anything yet"
+                description="Offers you send from the feed show up here."
+              />
             )}
             {sentRequests.isSuccess &&
               sentRequests.data.map((request) => <SentRequestRow key={request.id} request={request} />)}
@@ -450,28 +433,27 @@ export default function RequestsPage() {
               <Skeleton height={80} style={{ marginBottom: 12 }} />
             )}
             {(posterBookings.isError || resolverBookings.isError) && (
-              <Card className="p-4">
-                <h3 className="mb-1 font-extrabold">Couldn&apos;t load your bookings</h3>
-                <p className="mb-3 text-sm text-muted-foreground">Something went wrong reaching the server.</p>
-                <Button
-                  type="button"
-                  onClick={() => {
-                    posterBookings.refetch();
-                    resolverBookings.refetch();
-                  }}
-                >
-                  Try again
-                </Button>
-              </Card>
+              <EmptyState
+                title="Couldn't load your bookings"
+                description="Something went wrong reaching the server."
+                action={
+                  <Button
+                    type="button"
+                    onClick={() => {
+                      posterBookings.refetch();
+                      resolverBookings.refetch();
+                    }}
+                  >
+                    Try again
+                  </Button>
+                }
+              />
             )}
             {posterBookings.isSuccess &&
               resolverBookings.isSuccess &&
               posterBookings.data.length === 0 &&
               resolverBookings.data.length === 0 && (
-                <Card className="p-4">
-                  <h3 className="mb-1 font-extrabold">No bookings yet</h3>
-                  <p className="text-sm text-muted-foreground">Accepted offers turn into bookings here.</p>
-                </Card>
+                <EmptyState title="No bookings yet" description="Accepted offers turn into bookings here." />
               )}
             {posterBookings.data?.map((booking) => <BookingRow key={booking.id} booking={booking} role="poster" />)}
             {resolverBookings.data?.map((booking) => <BookingRow key={booking.id} booking={booking} role="resolver" />)}

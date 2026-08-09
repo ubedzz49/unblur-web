@@ -11,7 +11,6 @@ import { Card, SectionLabel } from "@/components/scoreboard/kit";
 import { useToast } from "@/components/ui/Toast";
 import { useMe } from "@/lib/queries/users";
 import { useCreateDoubt } from "@/lib/queries/doubts";
-import shared from "../../../shared.module.css";
 
 export default function NewDoubtPage() {
   const router = useRouter();
@@ -51,7 +50,7 @@ export default function NewDoubtPage() {
   return (
     <PageTransition>
       <section className="py-8">
-        <h1 className={shared.heading}>Post a doubt</h1>
+        <h1 className="text-fluid-title">Post a doubt</h1>
         <p className="mb-6 max-w-[44ch] text-sm text-muted-foreground">
           Describe what&apos;s confusing you — people who know this subject will see it in their
           feed.

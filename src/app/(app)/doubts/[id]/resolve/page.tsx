@@ -9,7 +9,6 @@ import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { Card, SectionLabel } from "@/components/scoreboard/kit";
 import { useToast } from "@/components/ui/Toast";
 import { useSendResolutionRequest } from "@/lib/queries/resolution";
-import shared from "../../../../shared.module.css";
 
 const DURATION_PRESETS = [15, 30, 60];
 const MIN_DURATION_MINS = 1;
@@ -133,7 +132,7 @@ export default function ResolveRequestPage() {
   return (
     <PageTransition>
       <section className="py-8">
-        <h1 className={shared.heading}>Offer to help</h1>
+        <h1 className="text-fluid-title">Offer to help</h1>
         <p className="mb-6 max-w-[44ch] text-sm text-muted-foreground">
           Propose a duration, price, and a few time slots. The poster can pick whichever slot
           works for them.
