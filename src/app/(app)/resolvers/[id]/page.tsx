@@ -1,11 +1,11 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import Link from "next/link";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { usePublicUser } from "@/lib/queries/users";
 import { useSeminars } from "@/lib/queries/seminars";
+import { Card, ListRow, Pill, SectionLabel, StatStrip } from "@/components/scoreboard/kit";
 
 function formatFee(cents: number): string {
   return cents === 0 ? "Free" : `₹${(cents / 100).toFixed(0)} entry`;
@@ -36,7 +36,7 @@ export default function ResolverProfilePage() {
     return (
       <PageTransition>
         <div className="mx-auto max-w-[760px] px-6 py-12">
-          <p style={{ color: "var(--dim)" }}>Couldn&apos;t load this profile.</p>
+          <p className="text-muted-foreground">Couldn&apos;t load this profile.</p>
         </div>
       </PageTransition>
     );
@@ -49,48 +49,36 @@ export default function ResolverProfilePage() {
     <PageTransition>
       <div className="mx-auto max-w-[760px] px-6 py-12">
         <div className="mb-8 flex items-start gap-5.5">
-          <span
-            className="flex h-21 w-21 shrink-0 items-center justify-center rounded-full text-2xl font-semibold"
-            style={{ background: "var(--violet-dim)", color: "var(--violet)" }}
-          >
+          <span className="flex h-21 w-21 shrink-0 items-center justify-center rounded-full bg-primary/10 text-2xl font-semibold text-primary">
             {initials}
           </span>
           <div>
-            <h1 className="mb-1.5 text-[26px] font-semibold" style={{ fontFamily: "var(--font-fraunces)" }}>
+            <h1 className="mb-1.5 text-fluid-title">
               {data.name ?? "Unblur resolver"}
             </h1>
-            {data.bio && <p className="max-w-[440px] text-[14.5px]" style={{ color: "var(--dim)" }}>{data.bio}</p>}
+            {data.bio && <p className="max-w-[440px] text-[14.5px] text-muted-foreground">{data.bio}</p>}
           </div>
         </div>
 
-        <div className="mb-8 flex overflow-hidden rounded-[14px] border" style={{ borderColor: "var(--line)", background: "var(--line)", gap: 1 }}>
-          <div className="flex-1 p-5 text-center" style={{ background: "var(--surface)" }}>
-            <div className="num text-2xl font-bold" style={{ color: "var(--violet)" }}>{data.stats.avgRating.toFixed(1)}</div>
-            <div className="text-[11.5px]" style={{ color: "var(--dim)" }}>average rating</div>
-          </div>
-          <div className="flex-1 p-5 text-center" style={{ background: "var(--surface)" }}>
-            <div className="num text-2xl font-bold" style={{ color: "var(--violet)" }}>{data.stats.minutesResolved}</div>
-            <div className="text-[11.5px]" style={{ color: "var(--dim)" }}>minutes resolved</div>
-          </div>
-          <div className="flex-1 p-5 text-center" style={{ background: "var(--surface)" }}>
-            <div className="num text-2xl font-bold" style={{ color: "var(--violet)" }}>{data.stats.eligibility.canHostSeminar ? "Yes" : "No"}</div>
-            <div className="text-[11.5px]" style={{ color: "var(--dim)" }}>seminar eligible</div>
-          </div>
-          <div className="flex-1 p-5 text-center" style={{ background: "var(--surface)" }}>
-            <div className="num text-2xl font-bold" style={{ color: "var(--violet)" }}>{data.stats.gdPoints}</div>
-            <div className="text-[11.5px]" style={{ color: "var(--dim)" }}>GD score</div>
-          </div>
-        </div>
+        <StatStrip
+          className="mb-8"
+          stats={[
+            { value: data.stats.avgRating.toFixed(1), label: "average rating" },
+            { value: data.stats.minutesResolved, label: "minutes resolved" },
+            { value: data.stats.eligibility.canHostSeminar ? "Yes" : "No", label: "seminar eligible" },
+            { value: data.stats.gdPoints, label: "GD score" },
+          ]}
+        />
 
         {data.expertise.length > 0 && (
           <>
-            <div className="mb-4 text-[13px] font-medium uppercase tracking-wide" style={{ color: "var(--dim)" }}>Expertise</div>
+            <SectionLabel>Expertise</SectionLabel>
             <div className="mb-8 flex flex-wrap gap-2.5">
               {data.expertise.map((e) => (
-                <span key={e.id} className="rounded-full border px-3.5 py-2 text-[13px]" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
+                <Pill key={e.id} tone="outline" className="px-3.5 py-2 text-[13px]">
                   {e.expertiseTypeName}
                   {e.expertiseLevelName && e.expertiseLevelName.toLowerCase() !== "general" ? ` (${e.expertiseLevelName})` : ""}
-                </span>
+                </Pill>
               ))}
             </div>
           </>
@@ -98,25 +86,22 @@ export default function ResolverProfilePage() {
 
         {hostedSeminars.length > 0 && (
           <>
-            <div className="mb-4 text-[13px] font-medium uppercase tracking-wide" style={{ color: "var(--dim)" }}>Upcoming seminars</div>
-            {hostedSeminars.map((seminar) => (
-              <Link
-                key={seminar.id}
-                href={`/seminars/${seminar.id}`}
-                className="mb-3 flex items-center justify-between rounded-[14px] border p-4.5"
-                style={{ borderColor: "var(--line)", background: "var(--surface)" }}
-              >
-                <div>
-                  <h4 className="mb-1 text-[14.5px] font-semibold">{seminar.title}</h4>
-                  <span className="text-[12.5px]" style={{ color: "var(--dim)" }}>
-                    {new Date(seminar.scheduledAt).toLocaleString()} · {formatFee(seminar.entryFeeCents)}
-                  </span>
-                </div>
-                <span className="rounded-lg px-4 py-2 text-[12.5px] font-semibold" style={{ background: "var(--violet)", color: "var(--ink-strong)" }}>
-                  Register
-                </span>
-              </Link>
-            ))}
+            <SectionLabel>Upcoming seminars</SectionLabel>
+            <Card className="p-5">
+              {hostedSeminars.map((seminar) => (
+                <ListRow
+                  key={seminar.id}
+                  href={`/seminars/${seminar.id}`}
+                  title={seminar.title}
+                  meta={`${new Date(seminar.scheduledAt).toLocaleString()} · ${formatFee(seminar.entryFeeCents)}`}
+                  trailing={
+                    <span className="rounded-lg px-4 py-2 text-[12.5px] font-semibold" style={{ background: "var(--violet)", color: "var(--ink-strong)" }}>
+                      Register
+                    </span>
+                  }
+                />
+              ))}
+            </Card>
           </>
         )}
       </div>

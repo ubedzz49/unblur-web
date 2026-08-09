@@ -6,6 +6,7 @@ import { useSeminarEligibility, useSeminars } from "@/lib/queries/seminars";
 import { useMyStats } from "@/lib/queries/users";
 import { usePublicUser } from "@/lib/queries/users";
 import { PageTransition } from "@/components/ui/PageTransition";
+import { Card, PageHeading, Pill } from "@/components/scoreboard/kit";
 import type { Seminar } from "@/lib/api";
 
 function formatFee(cents: number): string {
@@ -94,43 +95,47 @@ export default function SeminarsPage() {
   return (
     <PageTransition>
       <div className="mx-auto max-w-[1000px] px-6 py-10">
-        <div className="mb-7 flex items-center justify-between gap-3">
-          <h1 className="text-fluid-title">Seminars</h1>
-          <Link
-            href="/seminars/new"
-            onClick={handleHostClick}
-            className="rounded-lg px-5 py-3 text-[13.5px] font-semibold"
-            style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
-          >
-            Host a seminar
-          </Link>
-        </div>
+        <PageHeading
+          title="Seminars"
+          actions={
+            <Link
+              href="/seminars/new"
+              onClick={handleHostClick}
+              className="rounded-lg px-5 py-3 text-[13.5px] font-semibold"
+              style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
+            >
+              Host a seminar
+            </Link>
+          }
+        />
 
-        {seminars.isLoading && <p className="text-sm" style={{ color: "var(--dim)" }}>Loading seminars…</p>}
-        {seminars.isError && <p className="text-sm" style={{ color: "var(--dim)" }}>Couldn&apos;t load seminars.</p>}
+        {seminars.isLoading && <p className="text-sm text-muted-foreground">Loading seminars…</p>}
+        {seminars.isError && <p className="text-sm text-muted-foreground">Couldn&apos;t load seminars.</p>}
         {seminars.isSuccess && seminars.data.length === 0 && (
-          <p className="text-sm" style={{ color: "var(--dim)" }}>No upcoming seminars yet.</p>
+          <p className="text-sm text-muted-foreground">No upcoming seminars yet.</p>
         )}
 
         <div className="grid grid-cols-1 gap-4.5 sm:grid-cols-2">
           {seminars.data?.map((seminar: Seminar) => (
-            <Link key={seminar.id} href={`/seminars/${seminar.id}`} className="block rounded-2xl border p-5.5" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
-              <span className="mb-3 inline-block rounded-full px-2.5 py-1 text-[11px] font-semibold" style={{ background: "var(--violet-dim)", color: "var(--violet)" }}>
-                {new Date(seminar.scheduledAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-              </span>
-              <h3 className="mb-2 text-[17px] font-semibold">{seminar.title}</h3>
-              <HostRow hostUserId={seminar.hostUserId} />
-              {seminar.description && (
-                <p className="mb-4 text-[13.5px]" style={{ color: "var(--dim)" }}>{seminar.description}</p>
-              )}
-              <div className="flex items-center justify-between border-t pt-3.5" style={{ borderColor: "var(--line)" }}>
-                <span className="text-[13.5px] font-semibold" style={{ color: seminar.entryFeeCents === 0 ? "var(--dim)" : "var(--green)" }}>
-                  {formatFee(seminar.entryFeeCents)}
-                </span>
-                <span className="rounded-lg px-4 py-2 text-[12.5px] font-semibold" style={{ background: "var(--violet)", color: "var(--ink-strong)" }}>
-                  Register
-                </span>
-              </div>
+            <Link key={seminar.id} href={`/seminars/${seminar.id}`}>
+              <Card interactive className="p-5.5">
+                <Pill tone="gold" className="mb-3">
+                  {new Date(seminar.scheduledAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                </Pill>
+                <h3 className="mb-2 text-[17px] font-semibold">{seminar.title}</h3>
+                <HostRow hostUserId={seminar.hostUserId} />
+                {seminar.description && (
+                  <p className="mb-4 text-[13.5px] text-muted-foreground">{seminar.description}</p>
+                )}
+                <div className="flex items-center justify-between border-t border-border pt-3.5">
+                  <span className={seminar.entryFeeCents === 0 ? "text-[13.5px] font-semibold text-muted-foreground" : "text-[13.5px] font-semibold text-[color:var(--green)]"}>
+                    {formatFee(seminar.entryFeeCents)}
+                  </span>
+                  <span className="rounded-lg px-4 py-2 text-[12.5px] font-semibold" style={{ background: "var(--violet)", color: "var(--ink-strong)" }}>
+                    Register
+                  </span>
+                </div>
+              </Card>
             </Link>
           ))}
         </div>

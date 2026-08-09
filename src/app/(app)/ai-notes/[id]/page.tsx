@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Card, Pill, SectionLabel } from "@/components/scoreboard/kit";
 import { useAiNotesDelivery } from "@/lib/queries/ai-notes";
-import shared from "../../../shared.module.css";
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleString(undefined, {
@@ -87,7 +86,7 @@ export default function AiNotesDeliveryPage() {
             <div className="mb-4 flex flex-wrap items-center gap-2">
               <Pill tone="danger">Failed</Pill>
             </div>
-            <p className={shared.error}>
+            <p className="text-sm text-destructive">
               Something went wrong generating your notes for this session. Support has been
               notified — check back later or reach out if this persists.
             </p>

@@ -12,7 +12,7 @@ import { DoubtRequestsModal } from "@/components/DoubtRequestsModal";
 import { Doubt, ExpertiseTypeOption } from "@/lib/api";
 import { formatExpertiseLabel } from "@/lib/expertise-format";
 import { relativeTime } from "@/lib/relative-time";
-import { cn } from "@/lib/utils";
+import { EmptyState, Tabs } from "@/components/scoreboard/kit";
 
 const STATUS_LABEL: Record<Doubt["status"], string> = {
   open: "Open",
@@ -212,28 +212,14 @@ export default function FeedPage() {
             </Link>
           </div>
 
-          <div role="tablist" className="mb-5 flex items-center gap-1.5">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "feed"}
-              className={cn("rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors")}
-              style={tab === "feed" ? { borderColor: "var(--violet)", background: "var(--violet-dim)", color: "var(--violet)" } : { borderColor: "var(--line)", color: "var(--dim)" }}
-              onClick={() => setTab("feed")}
-            >
-              Feed
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "mine"}
-              className={cn("rounded-full border px-3.5 py-2 text-sm font-semibold transition-colors")}
-              style={tab === "mine" ? { borderColor: "var(--violet)", background: "var(--violet-dim)", color: "var(--violet)" } : { borderColor: "var(--line)", color: "var(--dim)" }}
-              onClick={() => setTab("mine")}
-            >
-              My doubts
-            </button>
-          </div>
+          <Tabs
+            tabs={[
+              { key: "feed" as Tab, label: "Feed" },
+              { key: "mine" as Tab, label: "My doubts" },
+            ]}
+            active={tab}
+            onChange={setTab}
+          />
 
           <Link
             href="/doubts/new"
@@ -255,16 +241,15 @@ export default function FeedPage() {
               )}
 
               {hasNoExpertise && (
-                <div className="max-w-[440px] rounded-2xl border p-6" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
-                  <h3 className="mb-2 text-[1.05rem] font-bold">Add your expertise to see doubts</h3>
-                  <p className="mb-3.5 text-sm" style={{ color: "var(--dim)" }}>
-                    Your feed shows doubts that match what you know. Tag your first subject or skill to start seeing
-                    matches.
-                  </p>
-                  <Link href="/profile" className="inline-block rounded-lg px-4 py-2.5 text-sm font-semibold" style={{ background: "var(--violet)", color: "var(--ink-strong)" }}>
-                    Add expertise
-                  </Link>
-                </div>
+                <EmptyState
+                  title="Add your expertise to see doubts"
+                  description="Your feed shows doubts that match what you know. Tag your first subject or skill to start seeing matches."
+                  action={
+                    <Link href="/profile" className="inline-block rounded-lg px-4 py-2.5 text-sm font-semibold" style={{ background: "var(--violet)", color: "var(--ink-strong)" }}>
+                      Add expertise
+                    </Link>
+                  }
+                />
               )}
 
               {!hasNoExpertise && !myExpertise.isLoading && feed.isLoading && (
@@ -276,25 +261,27 @@ export default function FeedPage() {
               )}
 
               {!hasNoExpertise && feed.isError && (
-                <div className="max-w-[440px] rounded-2xl border p-6" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
-                  <h3 className="mb-2 text-[1.05rem] font-bold">Couldn&apos;t load your feed</h3>
-                  <p className="mb-3.5 text-sm" style={{ color: "var(--dim)" }}>Something went wrong reaching the server.</p>
-                  <button
-                    type="button"
-                    onClick={() => feed.refetch()}
-                    className="rounded-lg px-4 py-2.5 text-sm font-semibold"
-                    style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
-                  >
-                    Try again
-                  </button>
-                </div>
+                <EmptyState
+                  title="Couldn't load your feed"
+                  description="Something went wrong reaching the server."
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => feed.refetch()}
+                      className="rounded-lg px-4 py-2.5 text-sm font-semibold"
+                      style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
+                    >
+                      Try again
+                    </button>
+                  }
+                />
               )}
 
               {!hasNoExpertise && feed.isSuccess && othersFeed.length === 0 && (
-                <div className="max-w-[440px] rounded-2xl border p-6" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
-                  <h3 className="mb-2 text-[1.05rem] font-bold">No open doubts in your areas right now</h3>
-                  <p className="text-sm" style={{ color: "var(--dim)" }}>Check back soon — we&apos;ll show you doubts as they come in for your expertise.</p>
-                </div>
+                <EmptyState
+                  title="No open doubts in your areas right now"
+                  description="Check back soon — we'll show you doubts as they come in for your expertise."
+                />
               )}
 
               {!hasNoExpertise && feed.isSuccess && othersFeed.length > 0 && (
@@ -317,28 +304,32 @@ export default function FeedPage() {
               )}
 
               {myDoubts.isError && (
-                <div className="max-w-[440px] rounded-2xl border p-6" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
-                  <h3 className="mb-2 text-[1.05rem] font-bold">Couldn&apos;t load your doubts</h3>
-                  <p className="mb-3.5 text-sm" style={{ color: "var(--dim)" }}>Something went wrong reaching the server.</p>
-                  <button
-                    type="button"
-                    onClick={() => myDoubts.refetch()}
-                    className="rounded-lg px-4 py-2.5 text-sm font-semibold"
-                    style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
-                  >
-                    Try again
-                  </button>
-                </div>
+                <EmptyState
+                  title="Couldn't load your doubts"
+                  description="Something went wrong reaching the server."
+                  action={
+                    <button
+                      type="button"
+                      onClick={() => myDoubts.refetch()}
+                      className="rounded-lg px-4 py-2.5 text-sm font-semibold"
+                      style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
+                    >
+                      Try again
+                    </button>
+                  }
+                />
               )}
 
               {myDoubts.isSuccess && myDoubts.data.length === 0 && (
-                <div className="max-w-[440px] rounded-2xl border p-6" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
-                  <h3 className="mb-2 text-[1.05rem] font-bold">You haven&apos;t posted a doubt yet</h3>
-                  <p className="mb-3.5 text-sm" style={{ color: "var(--dim)" }}>Doubts you post show up here so you can track them.</p>
-                  <Link href="/doubts/new" className="inline-block rounded-lg px-4 py-2.5 text-sm font-semibold" style={{ background: "var(--violet)", color: "var(--ink-strong)" }}>
-                    Post a doubt
-                  </Link>
-                </div>
+                <EmptyState
+                  title="You haven't posted a doubt yet"
+                  description="Doubts you post show up here so you can track them."
+                  action={
+                    <Link href="/doubts/new" className="inline-block rounded-lg px-4 py-2.5 text-sm font-semibold" style={{ background: "var(--violet)", color: "var(--ink-strong)" }}>
+                      Post a doubt
+                    </Link>
+                  }
+                />
               )}
 
               {myDoubts.isSuccess && myDoubts.data.length > 0 && (

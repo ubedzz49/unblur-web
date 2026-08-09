@@ -44,6 +44,11 @@ describe("AdminDashboardPage", () => {
     vi.spyOn(api, "getAuditLog").mockResolvedValue([]);
     vi.spyOn(api, "getAdminAiNotes").mockResolvedValue([]);
     vi.spyOn(api, "getExpertiseOptions").mockResolvedValue([]);
+    vi.spyOn(api, "getAdminRevenue").mockResolvedValue([]);
+    vi.spyOn(api, "getAdminPayouts").mockResolvedValue([]);
+    vi.spyOn(api, "getAdminDoubts").mockResolvedValue([]);
+    vi.spyOn(api, "getAdminResolverLeaderboard").mockResolvedValue([]);
+    vi.spyOn(api, "getAdminLogLevels").mockResolvedValue([]);
   });
 
   it("shows the overview section by default", async () => {
@@ -134,9 +139,50 @@ describe("AdminDashboardPage", () => {
     await waitFor(() => expect(retrySpy).toHaveBeenCalledWith("admin-test-token", "delivery-1"));
   });
 
-  it("shows a locked placeholder for a planned section", async () => {
+  it("shows the real revenue dashboard, not a locked placeholder", async () => {
+    vi.spyOn(api, "getAdminRevenue").mockResolvedValue([
+      { day: "2026-08-01", type: "resolution", totalFeeCents: 5000, count: 3 },
+    ]);
     renderWithProviders(<AdminDashboardPage />);
     goTo("Revenue dashboard");
-    expect(await screen.findByText(/waiting on backend aggregation/i)).toBeInTheDocument();
+    expect(await screen.findByText("resolution")).toBeInTheDocument();
+  });
+
+  it("shows the real doubts admin view", async () => {
+    vi.spyOn(api, "getAdminDoubts").mockResolvedValue([
+      {
+        id: "doubt-1",
+        authorUserId: "user-1",
+        title: "Stuck on integration by parts",
+        description: "Can't pick u and dv",
+        expertiseLevelIds: [],
+        status: "open",
+        matchType: "exact",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        resolvedAt: null,
+      },
+    ]);
+    renderWithProviders(<AdminDashboardPage />);
+    goTo("Doubts");
+    expect(await screen.findByText(/stuck on integration by parts/i)).toBeInTheDocument();
+  });
+
+  it("lets an admin change a service's log level", async () => {
+    vi.spyOn(api, "getAdminLogLevels").mockResolvedValue([{ service: "doubt-service", level: "info" }]);
+    const setSpy = vi.spyOn(api, "setAdminLogLevel").mockResolvedValue({ service: "doubt-service", level: "debug" });
+
+    renderWithProviders(<AdminDashboardPage />);
+    goTo("Logging");
+    expect(await screen.findByText("doubt-service")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^debug$/i }));
+
+    await waitFor(() => expect(setSpy).toHaveBeenCalledWith("admin-test-token", "doubt-service", "debug"));
+  });
+
+  it("no longer offers the removed moderation-queue or live-ops sections", () => {
+    renderWithProviders(<AdminDashboardPage />);
+    expect(screen.queryByRole("tab", { name: /moderation queue/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: /live ops/i })).not.toBeInTheDocument();
   });
 });
