@@ -102,11 +102,15 @@ describe("AdminDashboardPage", () => {
       readAt: null,
       createdAt: new Date().toISOString(),
     });
+    vi.spyOn(api, "searchUsers").mockResolvedValue([
+      { id: "user-2", username: "asha-tutor", name: "Asha Rao", photoUrl: null },
+    ]);
 
     renderWithProviders(<AdminDashboardPage />);
     goTo("Communications");
 
-    fireEvent.change(screen.getByPlaceholderText(/user uuid/i), { target: { value: "user-2" } });
+    fireEvent.change(screen.getByPlaceholderText(/search by username or name/i), { target: { value: "asha" } });
+    fireEvent.click(await screen.findByText("@asha-tutor"));
     fireEvent.change(screen.getByPlaceholderText(/notification title/i), { target: { value: "Heads up" } });
     fireEvent.click(screen.getByRole("button", { name: /send notification/i }));
 
