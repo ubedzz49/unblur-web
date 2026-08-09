@@ -300,13 +300,11 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
               Meeting ended
             </Button>
           ) : booking.joinUrl ? (
-            <Button
-              type="button"
-              style={{ width: "auto" }}
-              onClick={() => window.open(booking.joinUrl!, "_blank", "noopener,noreferrer")}
-            >
-              Join meeting
-            </Button>
+            <Link href={`/bookings/${booking.id}/payment`}>
+              <Button type="button" style={{ width: "auto" }}>
+                Join meeting
+              </Button>
+            </Link>
           ) : (
             <Button type="button" style={{ width: "auto" }} disabled title="Meeting link isn't ready yet">
               Join meeting (pending)

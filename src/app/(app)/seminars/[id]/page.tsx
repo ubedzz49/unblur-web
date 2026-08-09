@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useParams } from "next/navigation";
 import { useMe } from "@/lib/queries/users";
 import { useRegisterForSeminar, useSeminar, useSeminarJoinUrl } from "@/lib/queries/seminars";
@@ -8,6 +9,7 @@ import { PageTransition } from "@/components/ui/PageTransition";
 import { useToast } from "@/components/ui/Toast";
 import { Card, Pill, LiveDot, StatTile } from "@/components/scoreboard/kit";
 import { RegisterPanel } from "@/components/scoreboard/register-panel";
+import { VideoCallEmbed } from "@/components/VideoCallEmbed";
 import { confirmPayment } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
@@ -31,6 +33,7 @@ export default function SeminarDetailPage() {
   const seminar = useSeminar(id);
   const register = useRegisterForSeminar(id);
   const joinUrl = useSeminarJoinUrl(id);
+  const [activeJoinUrl, setActiveJoinUrl] = useState<string | null>(null);
 
   if (seminar.isLoading) return <p className="py-8 text-sm text-muted-foreground">Loading…</p>;
   if (seminar.isError || !seminar.data) return <p className="py-8 text-sm text-destructive">Couldn&apos;t load this seminar.</p>;
@@ -52,9 +55,15 @@ export default function SeminarDetailPage() {
   }
 
   async function handleGetJoinUrl() {
+    // if we already have a link, this is a "Join meeting" click -- just open the embed, no need
+    // to refetch. Otherwise it's a "Get join link" click, which lazily creates the room.
+    if (seminar.data?.joinUrl) {
+      setActiveJoinUrl(seminar.data.joinUrl);
+      return;
+    }
     try {
       const result = await joinUrl.mutateAsync();
-      window.open(result.joinUrl, "_blank");
+      setActiveJoinUrl(result.joinUrl);
     } catch (err) {
       toast.showToast(err instanceof Error ? err.message : "Couldn't get the join link", "error");
     }
@@ -120,6 +129,10 @@ export default function SeminarDetailPage() {
               {seminar.data.joinUrl ? "Join meeting" : "Get join link"}
             </Button>
           </Card>
+        )}
+
+        {activeJoinUrl && (
+          <VideoCallEmbed joinUrl={activeJoinUrl} onLeave={() => setActiveJoinUrl(null)} />
         )}
       </div>
     </PageTransition>

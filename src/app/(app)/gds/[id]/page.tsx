@@ -8,6 +8,7 @@ import { useMe } from "@/lib/queries/users";
 import { useGd, useGdJoinUrl, useGdResults, useJoinGd, useVoteInGd } from "@/lib/queries/gds";
 import { Button } from "@/components/ui/Button";
 import { UserSearchSelect } from "@/components/ui/UserSearchSelect";
+import { VideoCallEmbed } from "@/components/VideoCallEmbed";
 import { Card, Pill, LiveDot } from "@/components/scoreboard/kit";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { useToast } from "@/components/ui/Toast";
@@ -123,6 +124,7 @@ export default function GdDetailPage() {
   const [first, setFirst] = useState<PickedUser | null>(null);
   const [second, setSecond] = useState<PickedUser | null>(null);
   const [third, setThird] = useState<PickedUser | null>(null);
+  const [activeJoinUrl, setActiveJoinUrl] = useState<string | null>(null);
 
   if (gd.isLoading) return <p className="text-sm text-muted-foreground" style={{ padding: "32px 0" }}>Loading…</p>;
   if (gd.isError || !gd.data) return <p className="text-sm text-destructive" style={{ padding: "32px 0" }}>Couldn&apos;t load this GD.</p>;
@@ -144,9 +146,15 @@ export default function GdDetailPage() {
   }
 
   async function handleGetJoinUrl() {
+    // "Join meeting" once we already have a link vs. "Get join link" the first time (lazily
+    // creates the room) -- either way ends with the call embedded on this page, not a new tab.
+    if (gd.data?.joinUrl) {
+      setActiveJoinUrl(gd.data.joinUrl);
+      return;
+    }
     try {
       const result = await joinUrl.mutateAsync();
-      window.open(result.joinUrl, "_blank");
+      setActiveJoinUrl(result.joinUrl);
     } catch (err) {
       toast.showToast(err instanceof Error ? err.message : "Couldn't get the join link", "error");
     }
@@ -196,6 +204,12 @@ export default function GdDetailPage() {
             </div>
           )}
         </Card>
+
+        {activeJoinUrl && (
+          <div className="mt-4">
+            <VideoCallEmbed joinUrl={activeJoinUrl} onLeave={() => setActiveJoinUrl(null)} />
+          </div>
+        )}
 
         <div className="my-4 grid grid-cols-2 gap-3">
           {RULES.map((r) => {
