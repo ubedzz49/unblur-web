@@ -58,6 +58,7 @@ export function changePassword(token: string, newPassword: string, currentPasswo
 
 export interface UserProfile {
   id: string;
+  username: string;
   email: string | null;
   phone: string | null;
   name: string | null;
@@ -78,6 +79,7 @@ export interface ProfileUpdate {
   photoUrl?: string;
   bio?: string;
   aiNotesAndTranscriptsEnabled?: boolean;
+  username?: string;
 }
 
 export function updateMe(token: string, update: ProfileUpdate) {
@@ -467,6 +469,7 @@ export interface PublicUserExpertiseEntry {
 
 export interface PublicUser {
   id: string;
+  username: string;
   name: string | null;
   photoUrl: string | null;
   bio: string | null;
@@ -476,6 +479,22 @@ export interface PublicUser {
 
 export function getPublicUser(token: string, userId: string) {
   return request<PublicUser>(`/users/${userId}/public`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+// Typeahead result for the searchable user picker -- backs every place that used to need a raw
+// user-id UUID typed by hand (GD vote form, admin "send notification"). No email/phone, same
+// privacy bar as the public profile above.
+export interface UserSearchResult {
+  id: string;
+  username: string;
+  name: string | null;
+  photoUrl: string | null;
+}
+
+export function searchUsers(token: string, query: string) {
+  return request<UserSearchResult[]>(`/users/search?q=${encodeURIComponent(query)}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
 }

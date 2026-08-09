@@ -12,6 +12,7 @@ vi.mock("next/navigation", () => ({
 
 const ME: api.UserProfile = {
   id: "user-1",
+  username: "user-one",
   email: "me@example.com",
   phone: null,
   name: "Me",
@@ -229,6 +230,7 @@ describe("FeedPage", () => {
     ]);
     vi.spyOn(api, "getPublicUser").mockResolvedValue({
       id: "user-3",
+      username: "rohan-kumar",
       name: "Rohan Kumar",
       photoUrl: null,
       bio: "Physics tutor",

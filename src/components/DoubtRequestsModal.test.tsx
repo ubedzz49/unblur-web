@@ -7,6 +7,7 @@ import { saveToken } from "@/lib/auth";
 
 const REQUESTER: api.PublicUser = {
   id: "user-2",
+  username: "user-two",
   name: "Asha Rao",
   photoUrl: null,
   bio: "Loves teaching calculus",

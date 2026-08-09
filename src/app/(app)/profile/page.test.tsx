@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({
 
 const baseUser: api.UserProfile = {
   id: "user-1",
+  username: "user-one",
   email: "student@example.com",
   phone: null,
   name: "Ubed",
@@ -109,7 +110,11 @@ describe("ProfilePage (merged profile + settings dashboard)", () => {
     fireEvent.click(screen.getByRole("button", { name: /save changes/i }));
 
     await waitFor(() =>
-      expect(updateSpy).toHaveBeenCalledWith("test-token", { name: "Asha", bio: "Software Engineer" }),
+      expect(updateSpy).toHaveBeenCalledWith("test-token", {
+        name: "Asha",
+        bio: "Software Engineer",
+        username: "user-one",
+      }),
     );
   });
 });

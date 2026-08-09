@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { UserSearchSelect } from "@/components/ui/UserSearchSelect";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { Card, Pill } from "@/components/scoreboard/kit";
@@ -971,16 +972,20 @@ function SeminarsGdsSection() {
 function NotificationsTab() {
   const { showToast } = useToast();
   const sendNotification = useSendAdminNotification();
-  const [userId, setUserId] = useState("");
+  const [recipient, setRecipient] = useState<{ id: string; username: string; name: string | null } | null>(null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!recipient) {
+      showToast("Pick a recipient first", "error");
+      return;
+    }
     try {
-      await sendNotification.mutateAsync({ userId, title, body: body || undefined });
+      await sendNotification.mutateAsync({ userId: recipient.id, title, body: body || undefined });
       showToast("Notification sent");
-      setUserId("");
+      setRecipient(null);
       setTitle("");
       setBody("");
     } catch (err) {
@@ -991,14 +996,7 @@ function NotificationsTab() {
   return (
     <Panel style={{ maxWidth: 480 }}>
       <form onSubmit={handleSubmit}>
-        <p className={shared.muted} style={{ marginBottom: 4 }}>User id</p>
-        <input
-          value={userId}
-          onChange={(e) => setUserId(e.target.value)}
-          placeholder="user uuid"
-          required
-          style={modalInputStyle}
-        />
+        <UserSearchSelect label="Recipient" value={recipient} onChange={setRecipient} />
         <p className={shared.muted} style={{ marginBottom: 4 }}>Title</p>
         <input
           value={title}

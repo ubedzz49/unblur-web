@@ -21,6 +21,7 @@ vi.mock("@daily-co/daily-js", () => ({
 
 const ME: api.UserProfile = {
   id: "user-1",
+  username: "user-one",
   email: "me@example.com",
   phone: null,
   name: "Me",
