@@ -7,7 +7,7 @@ import { Mic, Timer, Users, Vote } from "lucide-react";
 import { useMe } from "@/lib/queries/users";
 import { useGd, useGdJoinUrl, useGdResults, useJoinGd, useVoteInGd } from "@/lib/queries/gds";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
+import { UserSearchSelect } from "@/components/ui/UserSearchSelect";
 import { Card, Pill, LiveDot } from "@/components/scoreboard/kit";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { useToast } from "@/components/ui/Toast";
@@ -119,9 +119,10 @@ export default function GdDetailPage() {
   const results = useGdResults(id, gd.data?.status === "completed");
   const { speaking, isMuted, socket } = useGdLiveRoom(id, token);
 
-  const [firstUserId, setFirstUserId] = useState("");
-  const [secondUserId, setSecondUserId] = useState("");
-  const [thirdUserId, setThirdUserId] = useState("");
+  type PickedUser = { id: string; username: string; name: string | null };
+  const [first, setFirst] = useState<PickedUser | null>(null);
+  const [second, setSecond] = useState<PickedUser | null>(null);
+  const [third, setThird] = useState<PickedUser | null>(null);
 
   if (gd.isLoading) return <p className="text-sm text-muted-foreground" style={{ padding: "32px 0" }}>Loading…</p>;
   if (gd.isError || !gd.data) return <p className="text-sm text-destructive" style={{ padding: "32px 0" }}>Couldn&apos;t load this GD.</p>;
@@ -153,12 +154,12 @@ export default function GdDetailPage() {
 
   async function handleVote(e: React.FormEvent) {
     e.preventDefault();
-    if (!firstUserId || !secondUserId || !thirdUserId) {
+    if (!first || !second || !third) {
       toast.showToast("Pick all three speakers", "error");
       return;
     }
     try {
-      await vote.mutateAsync({ firstUserId, secondUserId, thirdUserId });
+      await vote.mutateAsync({ firstUserId: first.id, secondUserId: second.id, thirdUserId: third.id });
       toast.showToast("Vote submitted", "success");
     } catch (err) {
       toast.showToast(err instanceof Error ? err.message : "Couldn't submit vote", "error");
@@ -292,9 +293,9 @@ export default function GdDetailPage() {
           <Card className="mt-4 p-5">
             <p className="mb-2 font-bold">Vote for the best 3 speakers</p>
             <form onSubmit={handleVote} className="flex flex-col gap-3">
-              <Input label="1st place (user id)" value={firstUserId} onChange={(e) => setFirstUserId(e.target.value)} />
-              <Input label="2nd place (user id)" value={secondUserId} onChange={(e) => setSecondUserId(e.target.value)} />
-              <Input label="3rd place (user id)" value={thirdUserId} onChange={(e) => setThirdUserId(e.target.value)} />
+              <UserSearchSelect label="1st place" value={first} onChange={setFirst} excludeUserId={me.data?.id} />
+              <UserSearchSelect label="2nd place" value={second} onChange={setSecond} excludeUserId={me.data?.id} />
+              <UserSearchSelect label="3rd place" value={third} onChange={setThird} excludeUserId={me.data?.id} />
               <Button type="submit" status={vote.isPending ? "loading" : "idle"} loadingLabel="Submitting…">
                 Submit vote
               </Button>

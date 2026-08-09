@@ -14,6 +14,7 @@ import { LanguagePicker } from "@/components/LanguagePicker";
 import { useTranslation } from "@/lib/i18n/context";
 import { Card, ProgressMeter, SectionLabel, StatStrip } from "@/components/scoreboard/kit";
 import { cn } from "@/lib/utils";
+import { ApiError } from "@/lib/api";
 
 /** Merges what the app used to split into separate Profile and Settings pages into
  * ONE dashboard per profile-dashboard.html: identity header, stat strip, eligibility
@@ -33,12 +34,15 @@ export default function ProfilePage() {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
+  const [username, setUsername] = useState("");
+  const [usernameError, setUsernameError] = useState<string | undefined>(undefined);
   const [syncedProfileId, setSyncedProfileId] = useState<string | null>(null);
 
   if (me.data && me.data.id !== syncedProfileId) {
     setSyncedProfileId(me.data.id);
     setName(me.data.name ?? "");
     setBio(me.data.bio ?? "");
+    setUsername(me.data.username);
   }
 
   if (me.isLoading) {
@@ -76,11 +80,16 @@ export default function ProfilePage() {
 
   async function handleSaveIdentity(e: React.FormEvent) {
     e.preventDefault();
+    setUsernameError(undefined);
     try {
-      await updateProfile.mutateAsync({ name, bio });
+      await updateProfile.mutateAsync({ name, bio, username });
       setEditing(false);
       showToast(t("common.saved"));
-    } catch {
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 400 || err.status === 409)) {
+        setUsernameError(err.message);
+        return;
+      }
       showToast("Couldn't save that — try again.", "error");
     }
   }
@@ -142,6 +151,21 @@ export default function ProfilePage() {
         {editing && (
           <Card className="mb-8 p-5">
             <form onSubmit={handleSaveIdentity}>
+              <label className="mb-1.5 block text-xs text-muted-foreground" htmlFor="profile-username">Username</label>
+              <input
+                id="profile-username"
+                value={username}
+                onChange={(e) => {
+                  setUsername(e.target.value);
+                  setUsernameError(undefined);
+                }}
+                placeholder="lowercase letters, numbers, hyphens"
+                className="mb-1 w-full rounded-lg border border-border bg-muted px-3.5 py-2.5 text-sm text-foreground"
+              />
+              {usernameError && (
+                <p className="mb-3 text-xs text-destructive">{usernameError}</p>
+              )}
+              {!usernameError && <p className="mb-4 text-xs text-muted-foreground">Others find you by this — must be unique.</p>}
               <label className="mb-1.5 block text-xs text-muted-foreground" htmlFor="profile-name">Name</label>
               <input
                 id="profile-name"

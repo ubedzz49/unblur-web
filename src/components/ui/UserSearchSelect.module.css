@@ -1,0 +1,52 @@
+.wrapper {
+  position: relative;
+}
+
+.dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface, var(--bg));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.option {
+  display: flex;
+  width: 100%;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 12px;
+  border: none;
+  background: transparent;
+  color: var(--paper);
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.option:hover,
+.option:focus-visible {
+  background: var(--bg);
+  outline: none;
+}
+
+.optionUsername {
+  font-weight: 600;
+}
+
+.optionName {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.status {
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 13px;
+}

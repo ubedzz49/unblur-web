@@ -83,7 +83,7 @@ describe("LoginPage", () => {
     renderWithProviders(<LoginPage />);
 
     fireEvent.click(screen.getByRole("tab", { name: /password/i }));
-    fireEvent.change(screen.getByLabelText(/email or phone/i), {
+    fireEvent.change(screen.getByLabelText(/username or email/i), {
       target: { value: "student@example.com" },
     });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "hunter2000" } });
@@ -106,7 +106,7 @@ describe("LoginPage", () => {
     renderWithProviders(<LoginPage />);
 
     fireEvent.click(screen.getByRole("tab", { name: /password/i }));
-    fireEvent.change(screen.getByLabelText(/email or phone/i), { target: { value: "admin" } });
+    fireEvent.change(screen.getByLabelText(/username or email/i), { target: { value: "admin" } });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "correct-admin-pass" } });
     fireEvent.click(screen.getByRole("button", { name: /^log in$/i }));
 
@@ -123,7 +123,7 @@ describe("LoginPage", () => {
     renderWithProviders(<LoginPage />);
 
     fireEvent.click(screen.getByRole("tab", { name: /password/i }));
-    fireEvent.change(screen.getByLabelText(/email or phone/i), {
+    fireEvent.change(screen.getByLabelText(/username or email/i), {
       target: { value: "student@example.com" },
     });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "default-pass" } });
@@ -140,7 +140,7 @@ describe("LoginPage", () => {
     renderWithProviders(<LoginPage />);
 
     fireEvent.click(screen.getByRole("tab", { name: /password/i }));
-    fireEvent.change(screen.getByLabelText(/email or phone/i), {
+    fireEvent.change(screen.getByLabelText(/username or email/i), {
       target: { value: "student@example.com" },
     });
     fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: "wrong" } });

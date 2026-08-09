@@ -5,6 +5,7 @@ import {
   getPublicUser,
   ProfileUpdate,
   requestPhotoUploadUrl,
+  searchUsers,
   updateMe,
   uploadFileToPresignedUrl,
   UserProfile,
@@ -14,6 +15,22 @@ import { useAuth } from "@/lib/auth-context";
 const ME_QUERY_KEY = ["me"];
 const PUBLIC_USER_KEY = ["public-user"];
 const MY_STATS_KEY = ["my-stats"];
+const USER_SEARCH_KEY = ["user-search"];
+
+// backs the searchable user-picker dropdown -- only fires once the query is long enough to be
+// worth a round trip (matches the backend's own 2-character minimum, so this never fires a
+// request that's just going to come back 400)
+const MIN_SEARCH_QUERY_LENGTH = 2;
+
+export function useSearchUsers(query: string) {
+  const { token } = useAuth();
+  const trimmed = query.trim();
+  return useQuery({
+    queryKey: [...USER_SEARCH_KEY, trimmed],
+    queryFn: () => searchUsers(token!, trimmed),
+    enabled: token !== null && trimmed.length >= MIN_SEARCH_QUERY_LENGTH,
+  });
+}
 
 export function useMe() {
   const { token } = useAuth();

@@ -191,11 +191,11 @@ export default function LoginPage() {
         {mode === "password" && (
           <form onSubmit={handlePasswordLogin}>
             <div className="mb-4">
-              <label htmlFor="password-identifier" style={fieldLabelStyle}>Email or phone</label>
+              <label htmlFor="password-identifier" style={fieldLabelStyle}>Username or email</label>
               <input
                 id="password-identifier"
                 style={fieldInputStyle}
-                placeholder="you@email.com"
+                placeholder="username or you@email.com"
                 value={passwordIdentifier}
                 onChange={(e) => setPasswordIdentifier(e.target.value)}
                 autoComplete="username"
