@@ -11,6 +11,7 @@ import { usePublicUser } from "@/lib/queries/users";
 import { isMeetingWindowOver } from "@/lib/meeting-window";
 import { Button, type ButtonStatus } from "@/components/ui/Button";
 import { Card, EmptyState, Pill, SectionLabel } from "@/components/scoreboard/kit";
+import { VideoCallEmbed } from "@/components/VideoCallEmbed";
 
 function formatAmount(amountCents: number): string {
   return `₹${(amountCents / 100).toFixed(0)}`;
@@ -110,6 +111,7 @@ export default function BookingPaymentPage() {
   const resolver = usePublicUser(booking.data?.resolverUserId);
   const [payStatus, setPayStatus] = useState<ButtonStatus>("idle");
   const [cancelling, setCancelling] = useState(false);
+  const [inCall, setInCall] = useState(false);
 
   async function handlePay() {
     if (!payment.data || payStatus === "loading") return;
@@ -227,13 +229,15 @@ export default function BookingPaymentPage() {
               <p className="font-semibold">This meeting has ended.</p>
             ) : booking.data.joinUrl ? (
               <>
-                <Button
-                  type="button"
-                  className="mb-3"
-                  onClick={() => window.open(booking.data!.joinUrl!, "_blank", "noopener,noreferrer")}
-                >
-                  Join meeting
-                </Button>
+                {inCall ? (
+                  <div className="mb-3">
+                    <VideoCallEmbed joinUrl={booking.data.joinUrl} onLeave={() => setInCall(false)} />
+                  </div>
+                ) : (
+                  <Button type="button" className="mb-3" onClick={() => setInCall(true)}>
+                    Join meeting
+                  </Button>
+                )}
                 {booking.data.status === "scheduled" && (
                   <Button type="button" variant="secondary" disabled={cancelling} onClick={handleCancel}>
                     Cancel booking, full refund

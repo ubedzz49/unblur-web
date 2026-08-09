@@ -9,6 +9,16 @@ vi.mock("next/navigation", () => ({
   useParams: () => ({ id: "booking-1" }),
 }));
 
+vi.mock("@daily-co/daily-js", () => ({
+  default: {
+    createFrame: () => ({
+      join: vi.fn().mockResolvedValue(undefined),
+      on: vi.fn(),
+      destroy: vi.fn(),
+    }),
+  },
+}));
+
 const BOOKING: api.Booking = {
   id: "booking-1",
   doubtId: "doubt-1",
@@ -123,7 +133,7 @@ describe("BookingPaymentPage", () => {
     expect(screen.queryByRole("button", { name: /pay/i })).not.toBeInTheDocument();
   });
 
-  it("opens the meeting link in a new tab instead of embedding it", async () => {
+  it("embeds the call in-page instead of opening a new tab", async () => {
     vi.spyOn(api, "getBooking").mockResolvedValue(BOOKING);
     vi.spyOn(api, "getPayment").mockResolvedValue({ ...PENDING_PAYMENT, status: "completed" });
     const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
@@ -132,8 +142,10 @@ describe("BookingPaymentPage", () => {
 
     const joinButton = await screen.findByRole("button", { name: /^join meeting$/i });
     fireEvent.click(joinButton);
-    expect(openSpy).toHaveBeenCalledWith(BOOKING.joinUrl, "_blank", "noopener,noreferrer");
-    expect(screen.queryByRole("dialog", { name: /meeting/i })).not.toBeInTheDocument();
+
+    // the button is replaced by the embedded call, and window.open is never touched
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^join meeting$/i })).not.toBeInTheDocument());
+    expect(openSpy).not.toHaveBeenCalled();
   });
 
   it("shows a recording notice next to the join button", async () => {
