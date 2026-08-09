@@ -692,6 +692,78 @@ export function refundBookingAsAdmin(token: string, bookingId: string) {
   });
 }
 
+export interface RevenueSummaryRow {
+  day: string;
+  type: string;
+  totalFeeCents: number;
+  count: number;
+}
+
+export function getAdminRevenue(token: string) {
+  return request<RevenueSummaryRow[]>("/admin/revenue", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export interface AdminPayout {
+  id: string;
+  userId: string;
+  amountCents: number;
+  paymentId: string;
+  status: string;
+  holdUntil: string | null;
+  createdAt: string;
+}
+
+export function getAdminPayouts(token: string, status?: string) {
+  const qs = status ? `?status=${status}` : "";
+  return request<AdminPayout[]>(`/admin/payouts${qs}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function getAdminDoubts(token: string, status?: string) {
+  const qs = status ? `?status=${status}` : "";
+  return request<Doubt[]>(`/admin/doubts${qs}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export interface ResolverLeaderboardRow {
+  userId: string;
+  name: string | null;
+  minutesResolved: number;
+  avgRating: number;
+  ratingCount: number;
+  gdPoints: number;
+}
+
+export function getAdminResolverLeaderboard(token: string, limit = 20) {
+  return request<ResolverLeaderboardRow[]>(`/admin/reports/resolver-leaderboard?limit=${limit}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export interface ServiceLogLevel {
+  service: string;
+  level: string | null;
+  error?: string;
+}
+
+export function getAdminLogLevels(token: string) {
+  return request<ServiceLogLevel[]>("/admin/log-level", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function setAdminLogLevel(token: string, service: string, level: string) {
+  return request<{ service: string; level: string }>("/admin/log-level", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ service, level }),
+  });
+}
+
 export function sendAdminNotification(token: string, userId: string, title: string, body?: string) {
   return request<AppNotification>("/admin/notifications", {
     method: "POST",

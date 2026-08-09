@@ -13,7 +13,12 @@ import {
   getAdminAiNotes,
   getAdminComplaints,
   getAdminComplaintRecording,
+  getAdminDoubts,
   getAdminGds,
+  getAdminLogLevels,
+  getAdminPayouts,
+  getAdminResolverLeaderboard,
+  getAdminRevenue,
   getAdminSeminars,
   getAdminUsers,
   getAdminUsersList,
@@ -27,6 +32,7 @@ import {
   retryAdminAiNotes,
   revokeAdminUser,
   sendAdminNotification,
+  setAdminLogLevel,
   unblockAdminUser,
   updateGatewayRoutes,
 } from "@/lib/api";
@@ -253,5 +259,65 @@ export function useUpdateGatewayRoutes() {
   return useMutation({
     mutationFn: (routes: GatewayRoute[]) => updateGatewayRoutes(token!, routes),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: GATEWAY_ROUTES_KEY }),
+  });
+}
+
+const ADMIN_REVENUE_KEY = ["admin", "revenue"];
+const ADMIN_PAYOUTS_KEY = ["admin", "payouts"];
+const ADMIN_DOUBTS_KEY = ["admin", "doubts"];
+const ADMIN_LEADERBOARD_KEY = ["admin", "resolver-leaderboard"];
+const ADMIN_LOG_LEVELS_KEY = ["admin", "log-levels"];
+
+export function useAdminRevenue() {
+  const { token } = useAuth();
+  return useQuery({
+    queryKey: ADMIN_REVENUE_KEY,
+    queryFn: () => getAdminRevenue(token!),
+    enabled: token !== null,
+  });
+}
+
+export function useAdminPayouts(status?: string) {
+  const { token } = useAuth();
+  return useQuery({
+    queryKey: [...ADMIN_PAYOUTS_KEY, status],
+    queryFn: () => getAdminPayouts(token!, status),
+    enabled: token !== null,
+  });
+}
+
+export function useAdminDoubts(status?: string) {
+  const { token } = useAuth();
+  return useQuery({
+    queryKey: [...ADMIN_DOUBTS_KEY, status],
+    queryFn: () => getAdminDoubts(token!, status),
+    enabled: token !== null,
+  });
+}
+
+export function useAdminResolverLeaderboard(limit = 20) {
+  const { token } = useAuth();
+  return useQuery({
+    queryKey: [...ADMIN_LEADERBOARD_KEY, limit],
+    queryFn: () => getAdminResolverLeaderboard(token!, limit),
+    enabled: token !== null,
+  });
+}
+
+export function useAdminLogLevels() {
+  const { token } = useAuth();
+  return useQuery({
+    queryKey: ADMIN_LOG_LEVELS_KEY,
+    queryFn: () => getAdminLogLevels(token!),
+    enabled: token !== null,
+  });
+}
+
+export function useSetAdminLogLevel() {
+  const { token } = useAuth();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ service, level }: { service: string; level: string }) => setAdminLogLevel(token!, service, level),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_LOG_LEVELS_KEY }),
   });
 }
