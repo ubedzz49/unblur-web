@@ -146,12 +146,8 @@ export default function GdDetailPage() {
   }
 
   async function handleGetJoinUrl() {
-    // "Join meeting" once we already have a link vs. "Get join link" the first time (lazily
-    // creates the room) -- either way ends with the call embedded on this page, not a new tab.
-    if (gd.data?.joinUrl) {
-      setActiveJoinUrl(gd.data.joinUrl);
-      return;
-    }
+    // always ask the server: it checks the caller joined, creates the room the first time, and
+    // returns a link minted for this user; the call is embedded on this page, not a new tab
     try {
       const result = await joinUrl.mutateAsync();
       setActiveJoinUrl(result.joinUrl);
@@ -199,7 +195,7 @@ export default function GdDetailPage() {
                 status={joinUrl.isPending ? "loading" : "idle"}
                 loadingLabel="Getting link…"
               >
-                {gd.data.joinUrl ? "Join meeting" : "Get join link"}
+                {gd.data.hasRoom ? "Join meeting" : "Get join link"}
               </Button>
             </div>
           )}
@@ -231,7 +227,7 @@ export default function GdDetailPage() {
             payeeNote="Your entry fee goes directly to the organizer. Sandbox payment — no real charge."
             status={join.isSuccess ? "joined" : join.isPending ? "paying" : "idle"}
             onPay={handleJoin}
-            joinUrl={gd.data.joinUrl}
+            hasRoom={gd.data.hasRoom}
             onGetJoinUrl={handleGetJoinUrl}
           />
         )}
