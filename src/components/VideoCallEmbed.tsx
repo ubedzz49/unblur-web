@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import DailyIframe, { DailyCall } from "@daily-co/daily-js";
 import styles from "./VideoCallEmbed.module.css";
 import { LiveKitCall } from "./LiveKitCall";
+import { isWhiteboardRoom } from "@/lib/whiteboard-sync";
 
 // A LiveKit join link is the server's public URL (absolute, or a same-origin path like /livekit)
 // with provider=livekit, the room and a signed token. Returns the websocket URL LiveKit's client
@@ -38,7 +39,16 @@ interface VideoCallEmbedProps {
 export function VideoCallEmbed({ joinUrl, onLeave }: VideoCallEmbedProps) {
   // meeting-service tags LiveKit join links with provider=livekit; anything else is a Daily room
   const liveKit = parseLiveKitJoinUrl(joinUrl, typeof window === "undefined" ? "http://localhost" : window.location.origin);
-  if (liveKit) return <LiveKitCall serverUrl={liveKit.serverUrl} token={liveKit.token} onLeave={onLeave} />;
+  if (liveKit) {
+    return (
+      <LiveKitCall
+        serverUrl={liveKit.serverUrl}
+        token={liveKit.token}
+        onLeave={onLeave}
+        whiteboard={isWhiteboardRoom(joinUrl)}
+      />
+    );
+  }
   return <DailyCallEmbed joinUrl={joinUrl} onLeave={onLeave} />;
 }
 
