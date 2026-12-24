@@ -1,5 +1,6 @@
 "use client";
 
+import { sessionsRecorded } from "@/lib/recording";
 import Link from "next/link";
 import { useState } from "react";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -341,7 +342,7 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
         </div>
       )}
 
-      {booking.status === "scheduled" && !meetingEnded && booking.joinUrl && (
+      {booking.status === "scheduled" && !meetingEnded && booking.joinUrl && sessionsRecorded() && (
         <p className="mt-2 text-xs text-muted-foreground">
           This session is recorded for quality and safety. The recording is kept for 15 minutes
           after the session ends, then deleted.

@@ -8,7 +8,7 @@ import { DoubtCardSkeleton } from "@/components/ui/Skeleton";
 import { useMyExpertise, useExpertiseOptions } from "@/lib/queries/expertise";
 import { useFeed, useMyDoubts } from "@/lib/queries/doubts";
 import { useMe, useMyStats } from "@/lib/queries/users";
-import { useResolutionRequestsForDoubt } from "@/lib/queries/resolution";
+import { useResolutionRequests, useResolutionRequestsForDoubt } from "@/lib/queries/resolution";
 import { DoubtRequestsModal } from "@/components/DoubtRequestsModal";
 import { Doubt, ExpertiseTypeOption } from "@/lib/api";
 import { formatExpertiseLabel } from "@/lib/expertise-format";
@@ -51,12 +51,14 @@ function DoubtCard({
   doubt,
   subjects,
   showOfferAction,
+  offerSent,
   showRequestsBadge,
   onOpenRequests,
 }: {
   doubt: Doubt;
   subjects: SubjectTag[];
   showOfferAction?: boolean;
+  offerSent?: boolean;
   showRequestsBadge?: boolean;
   onOpenRequests?: (doubtId: string) => void;
 }) {
@@ -117,7 +119,17 @@ function DoubtCard({
             Open doubt
           </span>
         )}
-        {showOfferAction && doubt.status === "open" && (
+        {showOfferAction && doubt.status === "open" && offerSent && (
+          <Link
+            href="/requests"
+            onClick={(e) => e.stopPropagation()}
+            className="text-[12.5px] font-semibold"
+            style={{ color: "var(--green)" }}
+          >
+            Offer sent
+          </Link>
+        )}
+        {showOfferAction && doubt.status === "open" && !offerSent && (
           <Link
             href={`/doubts/${doubt.id}/resolve`}
             onClick={(e) => e.stopPropagation()}
@@ -145,6 +157,12 @@ export default function FeedPage() {
   const expertiseLevelIds = useMemo(() => (myExpertise.data ?? []).map((e) => e.expertiseLevelId), [myExpertise.data]);
   const feed = useFeed(expertiseLevelIds);
   const myDoubts = useMyDoubts(me.data?.id);
+  // doubts this user already has a pending offer on; the server refuses a second one
+  const myPendingOffers = useResolutionRequests({ resolverUserId: me.data?.id, status: "pending" });
+  const offeredDoubtIds = useMemo(
+    () => new Set((myPendingOffers.data ?? []).map((r) => r.doubtId)),
+    [myPendingOffers.data],
+  );
 
   const othersFeed = useMemo(() => (feed.data ?? []).filter((d) => d.authorUserId !== me.data?.id), [feed.data, me.data?.id]);
   const hasNoExpertise = myExpertise.data !== undefined && myExpertise.data.length === 0;
@@ -288,7 +306,13 @@ export default function FeedPage() {
               {!hasNoExpertise && feed.isSuccess && othersFeed.length > 0 && (
                 <div>
                   {visibleFeed.map((doubt) => (
-                    <DoubtCard key={doubt.id} doubt={doubt} showOfferAction subjects={subjectsFor(doubt)} />
+                    <DoubtCard
+                      key={doubt.id}
+                      doubt={doubt}
+                      showOfferAction
+                      offerSent={offeredDoubtIds.has(doubt.id)}
+                      subjects={subjectsFor(doubt)}
+                    />
                   ))}
                 </div>
               )}
