@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useParams } from "next/navigation";
-import { useMe } from "@/lib/queries/users";
+import { useMe, usePublicUser } from "@/lib/queries/users";
+import { formatSessionTime } from "@/lib/format-session-time";
 import { useRegisterForSeminar, useSeminar, useSeminarJoinUrl } from "@/lib/queries/seminars";
 import { Button } from "@/components/ui/Button";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -31,6 +32,7 @@ export default function SeminarDetailPage() {
   const toast = useToast();
   const me = useMe();
   const seminar = useSeminar(id);
+  const host = usePublicUser(seminar.data?.hostUserId);
   const register = useRegisterForSeminar(id);
   const joinUrl = useSeminarJoinUrl(id);
   const [activeJoinUrl, setActiveJoinUrl] = useState<string | null>(null);
@@ -82,7 +84,10 @@ export default function SeminarDetailPage() {
           </Card>
         )}
 
-        <p className="num text-sm text-muted-foreground">{new Date(seminar.data.scheduledAt).toLocaleString()}</p>
+        <p className="num text-sm text-muted-foreground">
+          {formatSessionTime(seminar.data.scheduledAt)}
+          {host.data && <> · hosted by {isHost ? "you" : (host.data.name ?? host.data.username)}</>}
+        </p>
 
         <div className="grid grid-cols-2 gap-3">
           <StatTile label="Entry fee" value={formatFee(seminar.data.entryFeeCents)} accent={seminar.data.entryFeeCents > 0} />
