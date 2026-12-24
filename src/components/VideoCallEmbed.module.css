@@ -23,3 +23,74 @@
   color: var(--muted, inherit);
   font-size: 13px;
 }
+
+.room.room {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.toolbarHint {
+  font-size: 13px;
+  color: var(--muted, inherit);
+}
+
+/* call and board side by side on wide screens, stacked on phones */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.split .frame {
+  aspect-ratio: 4 / 5;
+}
+
+.board {
+  height: min(640px, 75vh);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.boardLoading {
+  padding: 16px;
+  font-size: 14px;
+}
+
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .split .frame {
+    aspect-ratio: 16 / 9;
+  }
+
+  .board {
+    height: 70vh;
+  }
+}
+
+.toolbar > button {
+  width: auto;
+}
+
+.board[hidden] {
+  display: none;
+}
+
+/* the page column is too narrow for a call plus a board, so with the board open the call area
+   breaks out to (almost) the full window width, centred on the column */
+.room.roomWide {
+  width: min(1320px, calc(100vw - 32px));
+  margin-left: calc(50% - min(660px, 50vw - 16px));
+}

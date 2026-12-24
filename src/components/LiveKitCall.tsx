@@ -1,16 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { PenLine } from "lucide-react";
 import { LiveKitRoom, VideoConference, useConnectionState, useRoomContext } from "@livekit/components-react";
 import { ConnectionState, MediaDeviceFailure } from "livekit-client";
 import { useMe } from "@/lib/queries/users";
 import "@livekit/components-styles";
+import { Button } from "./ui/Button";
 import styles from "./VideoCallEmbed.module.css";
+
+// Excalidraw is large and browser-only, so it loads the first time someone opens the board.
+const WhiteboardCanvas = dynamic(() => import("./WhiteboardCanvas"), {
+  ssr: false,
+  loading: () => <p className={styles.boardLoading}>Opening the whiteboard…</p>,
+});
 
 interface LiveKitCallProps {
   serverUrl: string;
   token: string;
   onLeave?: () => void;
+  // 1:1 sessions get a shared whiteboard both people can draw on while they talk
+  whiteboard?: boolean;
 }
 
 // The in-page call for rooms on a self-hosted LiveKit server, using LiveKit's prebuilt
@@ -36,8 +47,11 @@ export function DisplayName({ name }: { name: string | undefined }) {
   return null;
 }
 
-export function LiveKitCall({ serverUrl, token, onLeave }: LiveKitCallProps) {
+export function LiveKitCall({ serverUrl, token, onLeave, whiteboard = false }: LiveKitCallProps) {
   const [error, setError] = useState<string | null>(null);
+  const [boardOpen, setBoardOpen] = useState(false);
+  // once opened the board stays mounted while hidden, so closing it doesn't wipe the drawing
+  const [boardUsed, setBoardUsed] = useState(false);
   const [deviceNotice, setDeviceNotice] = useState<string | null>(null);
   const me = useMe();
   const noDevice = () =>
@@ -52,28 +66,52 @@ export function LiveKitCall({ serverUrl, token, onLeave }: LiveKitCallProps) {
   return (
     <>
       {deviceNotice && <p className={styles.notice}>{deviceNotice}</p>}
-      <div className={styles.frame} data-lk-theme="default">
-        <LiveKitRoom
-          serverUrl={serverUrl}
-          token={token}
-          connect
-          video
-          audio
-          onDisconnected={() => onLeave?.()}
-          onMediaDeviceFailure={noDevice}
-          onError={(err) =>
-            isDeviceError(err)
-              ? noDevice()
-              : setError(
-                  "Couldn't join the call — check your connection and try again.",
-                )
-          }
-          style={{ height: "100%" }}
-        >
-          <DisplayName name={me.data?.name ?? undefined} />
-        <VideoConference />
-        </LiveKitRoom>
-      </div>
+      <LiveKitRoom
+        serverUrl={serverUrl}
+        token={token}
+        connect
+        video
+        audio
+        onDisconnected={() => onLeave?.()}
+        onMediaDeviceFailure={noDevice}
+        onError={(err) =>
+          isDeviceError(err)
+            ? noDevice()
+            : setError(
+                "Couldn't join the call — check your connection and try again.",
+              )
+        }
+        className={boardOpen ? `${styles.room} ${styles.roomWide}` : styles.room}
+      >
+        <DisplayName name={me.data?.name ?? undefined} />
+        {whiteboard && (
+          <div className={styles.toolbar}>
+            <Button
+              type="button"
+              variant="secondary"
+              aria-pressed={boardOpen}
+              onClick={() => {
+                setBoardUsed(true);
+                setBoardOpen((open) => !open);
+              }}
+            >
+              <PenLine size={16} aria-hidden="true" />
+              {boardOpen ? "Hide whiteboard" : "Open whiteboard"}
+            </Button>
+            {boardOpen && <span className={styles.toolbarHint}>Both of you see and can draw on this board.</span>}
+          </div>
+        )}
+        <div className={boardOpen ? styles.split : undefined}>
+          <div className={styles.frame} data-lk-theme="default">
+            <VideoConference />
+          </div>
+          {boardUsed && (
+            <div className={styles.board} data-testid="whiteboard" hidden={!boardOpen}>
+              <WhiteboardCanvas />
+            </div>
+          )}
+        </div>
+      </LiveKitRoom>
     </>
   );
 }
