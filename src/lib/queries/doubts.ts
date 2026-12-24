@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CreateDoubtInput, createDoubt, getFeed, getMyDoubts } from "@/lib/api";
+import { CreateDoubtInput, createDoubt, getDoubt, getFeed, getMyDoubts } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
 const FEED_KEY = ["feed"];
 const MY_DOUBTS_KEY = ["my-doubts"];
+const DOUBT_KEY = ["doubt"];
 
 export function useFeed(expertiseLevelIds: string[]) {
   const { token } = useAuth();
@@ -33,5 +34,16 @@ export function useMyDoubts(authorUserId: string | undefined) {
     queryKey: [...MY_DOUBTS_KEY, authorUserId],
     queryFn: () => getMyDoubts(token!, authorUserId!),
     enabled: token !== null && Boolean(authorUserId),
+  });
+}
+
+export function useDoubt(doubtId: string | undefined) {
+  const { token } = useAuth();
+  return useQuery({
+    queryKey: [...DOUBT_KEY, doubtId],
+    queryFn: () => getDoubt(token!, doubtId!),
+    enabled: token !== null && Boolean(doubtId),
+    // a doubt's title never changes, so one fetch per page visit is plenty
+    staleTime: Infinity,
   });
 }
