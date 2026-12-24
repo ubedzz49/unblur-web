@@ -18,7 +18,7 @@ import {
   useResolutionRequestsForDoubt,
   useSubmitRating,
 } from "@/lib/queries/resolution";
-import { ResolutionRequestCard } from "@/components/ResolutionRequestCard";
+import { RequesterRow } from "@/components/DoubtRequestsModal";
 import { ApiError, Booking, BookingStatus, Doubt, ResolutionRequest, ResolutionRequestStatus } from "@/lib/api";
 import { relativeTime } from "@/lib/relative-time";
 import { isMeetingWindowOver } from "@/lib/meeting-window";
@@ -70,8 +70,8 @@ function IncomingRequestsForDoubt({ doubt }: { doubt: Doubt }) {
     <>
       {pending.map((request) => (
         <Card key={request.id} className="mb-3 p-4">
-          <h3 className="mb-1 text-[15px] font-extrabold">{doubt.title}</h3>
-          <ResolutionRequestCard request={request} bare />
+          <h3 className="mb-3 text-[15px] font-extrabold">{doubt.title}</h3>
+          <RequesterRow request={request} />
         </Card>
       ))}
     </>

@@ -145,5 +145,7 @@ describe("DoubtRequestsModal", () => {
     renderWithProviders(<DoubtRequestsModal doubtId="doubt-1" onClose={vi.fn()} />);
 
     expect(await screen.findByText(/couldn.t load this requester.s profile/i)).toBeInTheDocument();
+    // the offer itself still shows, so the poster can act on it
+    expect(screen.getByRole("button", { name: /accept and pay/i })).toBeInTheDocument();
   });
 });
