@@ -13,6 +13,7 @@ import { useAuth } from "@/lib/auth-context";
 import { LOCALES } from "@/lib/i18n/locales";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { cn } from "@/lib/utils";
+import { useMe } from "@/lib/queries/users";
 
 export type NavItem = { href: string; labelKey: TranslationKey; icon?: LucideIcon; mobile: boolean };
 
@@ -76,11 +77,14 @@ function LanguageQuickPicker() {
   );
 }
 
-function UserMenu() {
+export function UserMenu() {
   const { t } = useTranslation();
   const isAdmin = useIsAdmin();
   const { logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const me = useMe();
+  const photoUrl = me.data?.photoUrl ?? null;
+  const initial = me.data?.name?.trim().charAt(0).toUpperCase() ?? "";
 
   return (
     <div className="relative">
@@ -89,9 +93,16 @@ function UserMenu() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label="Account menu"
-        className="h-8 w-8 rounded-full"
-        style={{ background: "var(--violet-dim)" }}
-      />
+        className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full text-sm font-semibold"
+        style={{ background: "var(--violet-dim)", color: "var(--paper)" }}
+      >
+        {photoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element -- user uploads live on an origin next/image isn't configured for
+          <img src={photoUrl} alt="" className="h-full w-full object-cover" />
+        ) : (
+          initial
+        )}
+      </button>
       {open && (
         <div
           className="absolute right-0 top-full z-50 mt-2 w-52 rounded-xl border p-1.5"
