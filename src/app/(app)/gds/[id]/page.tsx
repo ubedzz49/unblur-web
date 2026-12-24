@@ -225,7 +225,7 @@ export default function GdDetailPage() {
             fee={gd.data.entryFeeCents / 100}
             cta={gd.data.entryFeeCents > 0 ? "Join and pay (sandbox)" : "Join"}
             payeeNote="Your entry fee goes directly to the organizer. Sandbox payment — no real charge."
-            status={join.isSuccess ? "joined" : join.isPending ? "paying" : "idle"}
+            status={join.isSuccess || gd.data.viewerJoined ? "joined" : join.isPending ? "paying" : "idle"}
             onPay={handleJoin}
             hasRoom={gd.data.hasRoom}
             onGetJoinUrl={handleGetJoinUrl}

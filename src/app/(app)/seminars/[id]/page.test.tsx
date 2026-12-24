@@ -56,4 +56,14 @@ describe("SeminarDetailPage", () => {
     expect(await screen.findByTestId("call")).toHaveTextContent("token=mine");
     expect(joinSpy).toHaveBeenCalledWith("test-token", "sem-1");
   });
+
+  it("shows an attendee as registered after a reload, without the register button", async () => {
+    vi.spyOn(api, "getMe").mockResolvedValue({ ...ME, id: "attendee-1" });
+    vi.spyOn(api, "getSeminar").mockResolvedValue({ ...SEMINAR, viewerRegistered: true });
+
+    renderWithProviders(<SeminarDetailPage />);
+
+    expect(await screen.findByText(/you're registered/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /register/i })).not.toBeInTheDocument();
+  });
 });
