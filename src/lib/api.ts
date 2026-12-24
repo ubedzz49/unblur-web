@@ -283,7 +283,8 @@ export function getResolutionRequests(token: string, filters: ResolutionRequestF
   });
 }
 
-export type BookingStatus = "scheduled" | "completed" | "cancelled";
+// missed: the slot passed and the resolver didn't attend enough of it; the poster was refunded
+export type BookingStatus = "scheduled" | "completed" | "cancelled" | "missed";
 
 export interface Booking {
   id: string;
@@ -301,6 +302,8 @@ export interface Booking {
   joinUrl: string | null;
   // the caller's own rating of this session; null (or absent from an older API) when not rated
   viewerRating?: number | null;
+  // when the session can be marked complete: once 90% of its booked time has passed
+  completableAt?: string;
 }
 
 export function acceptResolutionRequest(token: string, requestId: string, chosenSlot: string) {
