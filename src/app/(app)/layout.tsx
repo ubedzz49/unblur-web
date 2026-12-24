@@ -1,21 +1,11 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useIsAdmin } from "@/lib/auth";
 import { AppShell } from "@/components/AppShell";
-
-function noopSubscribe() {
-  return () => {};
-}
-
-/** True once past the client's first render. Server/first-paint snapshot is false,
- * every snapshot after that is true -- gives us a one-tick "hydration done" flag
- * without setState-in-effect (same pattern as useIsLoggedIn in lib/auth.ts). */
-function useHydrated(): boolean {
-  return useSyncExternalStore(noopSubscribe, () => true, () => false);
-}
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
