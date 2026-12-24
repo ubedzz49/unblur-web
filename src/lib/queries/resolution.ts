@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   acceptResolutionRequest,
   Booking,
@@ -27,6 +27,25 @@ export function useResolutionRequests(filters: ResolutionRequestFilters) {
     queryKey: [...RESOLUTION_REQUESTS_KEY, filters.doubtId, filters.resolverUserId, filters.status],
     queryFn: () => getResolutionRequests(token!, filters),
     enabled: token !== null && (Boolean(filters.doubtId) || Boolean(filters.resolverUserId)),
+  });
+}
+
+// Whether any of these doubts has a pending offer. Uses the same query keys as
+// useResolutionRequestsForDoubt, so the per-doubt lists on the page share these fetches.
+// undefined until every doubt's requests have loaded.
+export function useHasPendingRequests(doubtIds: string[]): boolean | undefined {
+  const { token } = useAuth();
+  return useQueries({
+    queries: doubtIds.map((doubtId) => ({
+      queryKey: [...RESOLUTION_REQUESTS_KEY, doubtId, undefined, undefined],
+      queryFn: () => getResolutionRequests(token!, { doubtId }),
+      enabled: token !== null,
+    })),
+    combine: (results) => {
+      if (results.some((r) => r.data?.some((req) => req.status === "pending"))) return true;
+      if (results.every((r) => r.isSuccess)) return false;
+      return undefined;
+    },
   });
 }
 
