@@ -299,6 +299,8 @@ export interface Booking {
   completedAt: string | null;
   createdAt: string;
   joinUrl: string | null;
+  // the caller's own rating of this session; null (or absent from an older API) when not rated
+  viewerRating?: number | null;
 }
 
 export function acceptResolutionRequest(token: string, requestId: string, chosenSlot: string) {
