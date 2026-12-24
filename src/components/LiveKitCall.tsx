@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { LiveKitRoom, VideoConference } from "@livekit/components-react";
-import { MediaDeviceFailure } from "livekit-client";
+import { useEffect, useState } from "react";
+import { LiveKitRoom, VideoConference, useConnectionState, useRoomContext } from "@livekit/components-react";
+import { ConnectionState, MediaDeviceFailure } from "livekit-client";
+import { useMe } from "@/lib/queries/users";
 import "@livekit/components-styles";
 import styles from "./VideoCallEmbed.module.css";
 
@@ -21,9 +22,24 @@ export function isDeviceError(err: unknown): boolean {
   return failure !== undefined && failure !== MediaDeviceFailure.Other;
 }
 
+// Tokens carry the user id (or a guest id) as the identity, so once connected the participant
+// renames itself to the signed-in user's name for the other side's tile.
+export function DisplayName({ name }: { name: string | undefined }) {
+  const room = useRoomContext();
+  const state = useConnectionState();
+  useEffect(() => {
+    if (!name || state !== ConnectionState.Connected || room.localParticipant.name === name) return;
+    room.localParticipant.setName(name).catch(() => {
+      // cosmetic only: the tile keeps showing the id
+    });
+  }, [name, state, room]);
+  return null;
+}
+
 export function LiveKitCall({ serverUrl, token, onLeave }: LiveKitCallProps) {
   const [error, setError] = useState<string | null>(null);
   const [deviceNotice, setDeviceNotice] = useState<string | null>(null);
+  const me = useMe();
   const noDevice = () =>
     setDeviceNotice(
       "Your camera or microphone isn't available. You're in the call; turn them on from the controls once they're allowed.",
@@ -54,7 +70,8 @@ export function LiveKitCall({ serverUrl, token, onLeave }: LiveKitCallProps) {
           }
           style={{ height: "100%" }}
         >
-          <VideoConference />
+          <DisplayName name={me.data?.name ?? undefined} />
+        <VideoConference />
         </LiveKitRoom>
       </div>
     </>
