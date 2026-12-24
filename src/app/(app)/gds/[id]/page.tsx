@@ -7,6 +7,7 @@ import { Mic, Timer, Users, Vote } from "lucide-react";
 import { useMe, usePublicUser } from "@/lib/queries/users";
 import { useGd, useGdEligibility, useGdJoinUrl, useGdResults, useJoinGd, useVoteInGd } from "@/lib/queries/gds";
 import { formatSessionTime } from "@/lib/format-session-time";
+import { liveSpokenSeconds, type GdSpeakingState } from "@/lib/gd-live";
 import { Button } from "@/components/ui/Button";
 import { UserSearchSelect } from "@/components/ui/UserSearchSelect";
 import { VideoCallEmbed } from "@/components/VideoCallEmbed";
@@ -75,22 +76,25 @@ function SpeakerTile({
   );
 }
 
-interface SpeakingState {
-  speakers: { userId: string; spokenSeconds: number; limitSeconds: number }[];
-}
+type SpeakingState = GdSpeakingState;
 
 // Talks to gd-service directly (not through the gateway) -- Socket.IO doesn't traverse
 // gateway-core's HTTP proxy the way REST calls do, same reasoning documented on the service
 // side. GD_SERVICE_WS_URL falls back to the gateway host on the service's own port.
 const GD_SERVICE_WS_URL = process.env.NEXT_PUBLIC_GD_SERVICE_WS_URL ?? "";
 
-function useGdLiveRoom(gdId: string, token: string | null) {
+// Only connects for people in the room (organizer or joined participant); the server refuses
+// anyone else. Reconnects when that changes, e.g. right after joining.
+function useGdLiveRoom(gdId: string, token: string | null, inRoom: boolean) {
+  const { showToast } = useToast();
   const [speaking, setSpeaking] = useState<SpeakingState>({ speakers: [] });
+  const [clockOffsetMs, setClockOffsetMs] = useState(0);
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [isMuted, setIsMuted] = useState(false);
   const [socket, setSocket] = useState<Socket | null>(null);
 
   useEffect(() => {
-    if (!token || !GD_SERVICE_WS_URL) return;
+    if (!token || !GD_SERVICE_WS_URL || !inRoom) return;
     const s = io(GD_SERVICE_WS_URL, { auth: { token } });
 
     s.on("connect", () => {
@@ -98,7 +102,23 @@ function useGdLiveRoom(gdId: string, token: string | null) {
       // event-handler callback, not the effect body itself -- fine to setState here
       setSocket(s);
     });
-    s.on("speaking_state", (state: SpeakingState) => setSpeaking(state));
+    s.on("speaking_state", (state: SpeakingState) => {
+      setSpeaking(state);
+      if (state.serverNow) setClockOffsetMs(state.serverNow - Date.now());
+    });
+    s.on("speak_warning", (payload: { secondsLeft: number }) => {
+      showToast(`${payload.secondsLeft} seconds of speaking time left`);
+    });
+    s.on("speak_denied", (payload: { reason?: string }) => {
+      showToast(
+        payload.reason === "room_full"
+          ? "Three people are already speaking. Try again in a moment."
+          : payload.reason === "muted"
+            ? "You're muted for going over your speaking time."
+            : "You can't speak in this discussion.",
+        "error",
+      );
+    });
     s.on("muted", (payload: { userId: string; mutedUntilTs: number }) => {
       setIsMuted(true);
       const remainingMs = payload.mutedUntilTs - Date.now();
@@ -109,9 +129,17 @@ function useGdLiveRoom(gdId: string, token: string | null) {
       s.disconnect();
       setSocket(null);
     };
-  }, [gdId, token]);
+  }, [gdId, token, inRoom, showToast]);
 
-  return { speaking, isMuted, socket };
+  // tick once a second while anyone is speaking, so the bars move
+  const anyoneSpeaking = speaking.speakers.some((sp) => sp.speakingSince);
+  useEffect(() => {
+    if (!anyoneSpeaking) return;
+    const t = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [anyoneSpeaking]);
+
+  return { speaking, isMuted, socket, clockOffsetMs, nowMs };
 }
 
 export default function GdDetailPage() {
@@ -125,7 +153,9 @@ export default function GdDetailPage() {
   const joinUrl = useGdJoinUrl(id);
   const vote = useVoteInGd(id);
   const results = useGdResults(id, gd.data?.status === "completed");
-  const { speaking, isMuted, socket } = useGdLiveRoom(id, token);
+  const liveRoomOpen =
+    !!gd.data && (me.data?.id === gd.data.organizerUserId || join.isSuccess || gd.data.viewerJoined === true);
+  const { speaking, isMuted, socket, clockOffsetMs, nowMs } = useGdLiveRoom(id, token, liveRoomOpen);
 
   type PickedUser = { id: string; username: string; name: string | null };
   const [first, setFirst] = useState<PickedUser | null>(null);
@@ -275,13 +305,14 @@ export default function GdDetailPage() {
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
               {speaking.speakers.map((s) => {
                 const isSelf = s.userId === me.data?.id;
-                const overLimit = s.spokenSeconds >= s.limitSeconds;
+                const used = liveSpokenSeconds(s, clockOffsetMs, nowMs);
+                const overLimit = used >= s.limitSeconds;
                 return (
                   <SpeakerTile
                     key={s.userId}
                     label={isSelf ? "You" : <SpeakerName userId={s.userId} />}
                     status={overLimit ? "Muted, over cap" : "Speaking"}
-                    spokenSeconds={s.spokenSeconds}
+                    spokenSeconds={used}
                     limitSeconds={s.limitSeconds}
                     speaking={!overLimit}
                     muted={overLimit && isMuted && isSelf}
@@ -302,7 +333,7 @@ export default function GdDetailPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => socket.emit("speak_stop", { gdId: id, elapsedSeconds: 0 })}
+                  onClick={() => socket.emit("speak_stop", { gdId: id })}
                   className="flex h-12.5 w-12.5 items-center justify-center rounded-full text-lg"
                   style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
                   aria-label="Stop speaking / raise hand"
