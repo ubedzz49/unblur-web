@@ -14,3 +14,12 @@
   color: var(--accent-2);
   font-size: 14px;
 }
+
+.notice {
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  color: var(--muted, inherit);
+  font-size: 13px;
+}
