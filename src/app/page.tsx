@@ -12,14 +12,14 @@ const STEPS = [
 ];
 
 const CARDS = [
-  { title: "Doubt resolution", desc: "The core 1 on 1 loop everything else is built on top of. Live, paid, rated afterward.", meta: "Median first offer: 9 min" },
+  { title: "Doubt resolution", desc: "The core 1 on 1 loop everything else is built on top of. Live, paid, rated afterward.", meta: "Full refund if your resolver doesn't show" },
   { title: "Seminars", desc: "Resolvers with 300 plus minutes and a 3.5 plus rating can host paid, scheduled one to many sessions.", meta: "Earned, not open to all" },
   { title: "Group discussions", desc: "Timed speaking rooms with real enforcement. A post session vote builds a public communication score.", meta: "Flat organizer fee, no percentage cut" },
 ];
 
 const COMPARISON: { label: string; search: [string, "yes" | "no"]; coaching: [string, "yes" | "no"]; unblur: [string, "yes" | "no"] }[] = [
   { label: "Answers your exact doubt", search: ["Rarely", "no"], coaching: ["Only in class hours", "no"], unblur: ["Yes, live", "yes"] },
-  { label: "Real person, real time", search: ["No", "no"], coaching: ["Scheduled only", "yes"], unblur: ["Within minutes", "yes"] },
+  { label: "Real person, real time", search: ["No", "no"], coaching: ["Scheduled only", "yes"], unblur: ["Live, at a time you pick", "yes"] },
   { label: "Pay only for what you use", search: ["Free but unreliable", "yes"], coaching: ["Fixed monthly fee", "no"], unblur: ["Pay per session", "yes"] },
   { label: "Rated by real outcomes", search: ["No", "no"], coaching: ["Rarely public", "no"], unblur: ["Every resolver, publicly", "yes"] },
 ];
