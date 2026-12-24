@@ -107,7 +107,7 @@ export function DoubtRequestsModal({ doubtId, onClose }: { doubtId: string; onCl
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-[19px] font-semibold" style={{ fontFamily: "var(--font-fraunces)" }}>
+          <h2 className="text-[19px] font-semibold" style={{ fontFamily: "var(--font-heading)" }}>
             Offers received
           </h2>
           <button

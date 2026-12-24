@@ -1,3 +1,4 @@
+import type { AgeGroup, Persona } from "@/lib/looks";
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
 // carries the HTTP status alongside the message so callers can branch on e.g. 409 without re-parsing
@@ -66,6 +67,12 @@ export interface UserProfile {
   bio: string | null;
   aiNotesAndTranscriptsEnabled: boolean;
   createdAt: string;
+  // absent from an older API; null until the person tells us
+  ageGroup?: AgeGroup | null;
+  persona?: Persona | null;
+  // null: picked for them from ageGroup and persona (lib/looks.ts)
+  theme?: string | null;
+  fontTheme?: string | null;
 }
 
 export function getMe(token: string) {
@@ -80,6 +87,11 @@ export interface ProfileUpdate {
   bio?: string;
   aiNotesAndTranscriptsEnabled?: boolean;
   username?: string;
+  ageGroup?: AgeGroup;
+  persona?: Persona;
+  // null puts it back to automatic
+  theme?: string | null;
+  fontTheme?: string | null;
 }
 
 export function updateMe(token: string, update: ProfileUpdate) {

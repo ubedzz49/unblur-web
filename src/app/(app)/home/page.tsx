@@ -4,7 +4,9 @@ import Link from "next/link";
 import { ArrowRight, Clock, Layers, PlusCircle, Presentation, Sparkles, Star, Users } from "lucide-react";
 import { useMe, useMyStats } from "@/lib/queries/users";
 import { useMyExpertise } from "@/lib/queries/expertise";
-import { useFeed } from "@/lib/queries/doubts";
+import { useFeed, useMyDoubts } from "@/lib/queries/doubts";
+import { useHydrated } from "@/lib/use-hydrated";
+import { badges, encouragement, nextBadge, timeOfDayGreeting } from "@/lib/journey";
 import { useGds } from "@/lib/queries/gds";
 import { useMyBookings } from "@/lib/queries/resolution";
 import { useNotifications } from "@/lib/queries/notifications";
@@ -36,6 +38,26 @@ export default function HomePage() {
   const resolvingBookings = useMyBookings("resolver", "scheduled");
 
   const firstName = me.data?.name?.trim().split(" ")[0];
+  const myDoubts = useMyDoubts(me.data?.id);
+  const attended = useMyBookings("poster", "completed");
+  // the server renders this page too, in its own time zone: greet by the clock only once in the
+  // browser, so the two renders agree
+  const hydrated = useHydrated();
+  const now = new Date();
+  const greeting = hydrated ? timeOfDayGreeting(now.getHours()) : { text: "Welcome back", emoji: "👋" };
+  const dayNumber = Math.floor(now.getTime() / 86_400_000);
+  const heroEmoji =
+    me.data?.ageGroup === "under13" ? "🦄" : me.data?.ageGroup === "13to17" ? "⚡" : me.data?.persona === "mentor" ? "🌱" : "✨";
+  const journeyBadges = badges({
+    doubtsPosted: myDoubts.data?.length ?? 0,
+    sessionsAttended: attended.data?.length ?? 0,
+    minutesResolved: myStats.data?.minutesResolved ?? 0,
+    ratingCount: myStats.data?.ratingCount ?? 0,
+    avgRating: myStats.data?.avgRating ?? 0,
+    gdPoints: myStats.data?.gdPoints ?? 0,
+    minutesListener: myStats.data?.minutesListener ?? 0,
+  });
+  const next = nextBadge(journeyBadges);
   const liveGd = gds.data?.find((g) => g.status === "live");
   const exactMatches = (feed.data ?? []).filter((d) => d.matchType === "exact").slice(0, 3);
 
@@ -50,35 +72,95 @@ export default function HomePage() {
       <div className="space-y-8 py-8">
         <section>
           {me.isLoading ? (
-            <Skeleton width="50%" height={36} style={{ margin: "0 0 8px" }} />
+            <Skeleton width="100%" height={168} style={{ borderRadius: 24 }} />
           ) : (
-            <>
-              <p className="text-sm font-semibold text-muted-foreground">{t("home.greeting")}</p>
-              <h1 className="text-fluid-title mt-0.5">{firstName ?? "there"}.</h1>
-            </>
-          )}
-
-          {myStats.isSuccess && (
-            <Link href="/profile" className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <StatTile
-                label={t("profile.minutesResolved")}
-                value={myStats.data.minutesResolved}
-                icon={Clock}
-                accent
-              />
-              <StatTile
-                label={t("profile.avgRating")}
-                value={myStats.data.ratingCount > 0 ? myStats.data.avgRating.toFixed(1) : "—"}
-                icon={Star}
-              />
-              <StatTile
-                label={t("profile.communicationScore")}
-                value={myStats.data.gdPoints.toFixed(1)}
-                icon={Sparkles}
-              />
-            </Link>
+            <div
+              className="relative overflow-hidden rounded-3xl border p-6 sm:p-8"
+              style={{
+                borderColor: "var(--line)",
+                background:
+                  "radial-gradient(120% 140% at 100% 0%, color-mix(in oklab, var(--violet) 28%, transparent) 0%, transparent 55%), radial-gradient(90% 120% at 0% 100%, color-mix(in oklab, var(--gold) 18%, transparent) 0%, transparent 60%), var(--surface)",
+              }}
+            >
+              <p className="text-sm font-semibold text-muted-foreground">
+                {greeting.text} <span aria-hidden>{greeting.emoji}</span>
+              </p>
+              <h1 className="text-fluid-title mt-1">{firstName ? `Hi ${firstName}!` : "Hi there!"}</h1>
+              <p className="mt-2 max-w-xl text-[15px] text-muted-foreground">
+                {encouragement(me.data?.ageGroup, me.data?.persona, dayNumber)}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2.5">
+                <Link
+                  href="/doubts/new"
+                  className="inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold shadow-sm transition-transform hover:-translate-y-0.5"
+                  style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
+                >
+                  <PlusCircle className="h-4.5 w-4.5" /> Ask a doubt
+                </Link>
+                <Link
+                  href="/feed"
+                  className="inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-sm font-bold transition-transform hover:-translate-y-0.5"
+                  style={{ borderColor: "var(--line)", background: "var(--surface-2)" }}
+                >
+                  <Layers className="h-4.5 w-4.5" /> Help someone
+                </Link>
+              </div>
+              <span
+                aria-hidden
+                className="pointer-events-none absolute -right-2 -top-3 hidden select-none text-[120px] leading-none opacity-90 sm:block"
+              >
+                {heroEmoji}
+              </span>
+            </div>
           )}
         </section>
+
+        {myStats.isSuccess && (
+          <section>
+            <SectionLabel>Your journey</SectionLabel>
+            <Card className="p-5">
+              {next ? (
+                <p className="mb-4 text-sm">
+                  <span className="font-semibold">Next badge:</span>{" "}
+                  <span aria-hidden>{next.emoji}</span> {next.name} <span className="text-muted-foreground">({next.desc.toLowerCase()})</span>
+                </p>
+              ) : (
+                <p className="mb-4 text-sm font-semibold">You&apos;ve earned every badge. Legend! 🏆</p>
+              )}
+              <div className="flex flex-wrap gap-2.5" aria-label="Badges">
+                {journeyBadges.map((b) => (
+                  <div
+                    key={b.id}
+                    title={`${b.name}: ${b.desc}`}
+                    className="flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold"
+                    style={
+                      b.earned
+                        ? { borderColor: "transparent", background: "var(--violet-dim)", color: "var(--paper)" }
+                        : { borderColor: "var(--line)", color: "var(--dim)", filter: "grayscale(1)", opacity: 0.6 }
+                    }
+                  >
+                    <span aria-hidden className="text-base">
+                      {b.emoji}
+                    </span>
+                    {b.name}
+                    {!b.earned && <span className="sr-only"> (not earned yet)</span>}
+                  </div>
+                ))}
+              </div>
+              {(myStats.data.minutesResolved > 0 || me.data?.persona === "mentor") && (
+                <Link href="/profile" className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <StatTile label={t("profile.minutesResolved")} value={myStats.data.minutesResolved} icon={Clock} accent />
+                  <StatTile
+                    label={t("profile.avgRating")}
+                    value={myStats.data.ratingCount > 0 ? myStats.data.avgRating.toFixed(1) : "—"}
+                    icon={Star}
+                  />
+                  <StatTile label={t("profile.communicationScore")} value={myStats.data.gdPoints.toFixed(1)} icon={Sparkles} />
+                </Link>
+              )}
+            </Card>
+          </section>
+        )}
 
         <section>
           <SectionLabel>{t("home.getStarted")}</SectionLabel>

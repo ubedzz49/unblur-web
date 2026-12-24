@@ -153,7 +153,7 @@ export function TopNav() {
   return (
     <nav
       className="sticky top-0 z-30 flex items-center justify-between border-b px-5 py-4 backdrop-blur-md sm:px-10"
-      style={{ borderColor: "var(--line)", background: "rgba(15,14,20,0.85)" }}
+      style={{ borderColor: "var(--line)", background: "color-mix(in oklab, var(--ink) 86%, transparent)" }}
     >
       <Link href="/home" className="flex items-center gap-2 text-[17px] font-bold" style={{ fontFamily: "var(--font-space-grotesk)" }}>
         <Logo size={16} />
