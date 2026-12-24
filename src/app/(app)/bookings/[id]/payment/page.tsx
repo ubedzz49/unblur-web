@@ -222,7 +222,7 @@ export default function BookingPaymentPage() {
             {!meetingEnded && sessionsRecorded() && (
               <Card className="mb-5 flex items-center gap-2.5 px-4.5 py-3.5 text-[12.5px] text-muted-foreground">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-destructive" />
-                This session is recorded for quality and safety and automatically deleted 15 minutes after it ends.
+                This session is recorded for quality and safety and automatically deleted an hour after it ends.
               </Card>
             )}
 
