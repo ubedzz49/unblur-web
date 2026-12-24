@@ -1,5 +1,6 @@
 "use client";
 
+import { sessionsRecorded } from "@/lib/recording";
 import { useState } from "react";
 import { useToast } from "@/components/ui/Toast";
 import { useAcceptResolutionRequest, useRejectResolutionRequest } from "@/lib/queries/resolution";
@@ -166,8 +167,9 @@ export function ResolutionRequestCard({
             </div>
             <p className="my-4 text-xs leading-relaxed" style={{ color: "var(--dim)" }}>
               Accepting this offer confirms the booking and charges you now — this is not just a scheduling step. Any
-              other offers on this doubt remain open, but only one booking can ever be created. The call is recorded
-              and automatically deleted 15 minutes after it ends unless you file a complaint in that window.
+              other offers on this doubt remain open, but only one booking can ever be created.
+              {sessionsRecorded() &&
+                " The call is recorded and automatically deleted 15 minutes after it ends unless you file a complaint in that window."}
             </p>
             <div className="flex gap-2.5">
               <button
