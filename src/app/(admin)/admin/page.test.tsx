@@ -91,6 +91,39 @@ describe("AdminDashboardPage", () => {
     await waitFor(() => expect(resolveSpy).toHaveBeenCalledWith("admin-test-token", "complaint-1", "dismissed"));
   });
 
+  it("plays each person's recording inline when the admin pulls a complaint's recording", async () => {
+    vi.spyOn(api, "getAdminComplaints").mockResolvedValue([COMPLAINT]);
+    vi.spyOn(api, "getAdminUsers").mockResolvedValue([]);
+    vi.spyOn(api, "getAdminComplaintRecording").mockResolvedValue({
+      url: "/unblur-recordings/a.ogg?sig=1",
+      tracks: [
+        { userId: "poster-1", startedAt: new Date().toISOString(), url: "/unblur-recordings/a.ogg?sig=1" },
+        { userId: "resolver-1", startedAt: new Date().toISOString(), url: "/unblur-recordings/b.ogg?sig=2" },
+      ],
+    });
+
+    const { container } = renderWithProviders(<AdminDashboardPage />);
+    goTo("Complaints");
+    fireEvent.click(await screen.findByRole("button", { name: /pull the recording/i }));
+
+    await waitFor(() => expect(container.querySelectorAll("audio")).toHaveLength(2));
+    expect(container.querySelector("audio")?.getAttribute("src")).toBe("/unblur-recordings/a.ogg?sig=1");
+  });
+
+  it("offers a refund only while a complaint is still open", async () => {
+    vi.spyOn(api, "getAdminComplaints").mockImplementation(async (_token, status) =>
+      status === "resolved" ? [{ ...COMPLAINT, status: "resolved", outcome: "upheld" }] : [COMPLAINT],
+    );
+
+    renderWithProviders(<AdminDashboardPage />);
+    goTo("Complaints");
+    expect(await screen.findByRole("button", { name: /refund poster/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: /^resolved/i }));
+    expect(await screen.findByText(/resolved — upheld/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /refund poster/i })).not.toBeInTheDocument();
+  });
+
   it("sends a custom notification from Communications", async () => {
     const sendSpy = vi.spyOn(api, "sendAdminNotification").mockResolvedValue({
       id: "notif-1",

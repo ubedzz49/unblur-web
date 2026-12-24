@@ -706,8 +706,15 @@ export function resolveAdminComplaint(token: string, complaintId: string, outcom
   });
 }
 
+// one person's audio from a session; userId is null when the whole call is one file
+export interface RecordingTrack {
+  userId: string | null;
+  startedAt: string | null;
+  url: string;
+}
+
 export function getAdminComplaintRecording(token: string, complaintId: string) {
-  return request<{ url: string }>(`/admin/complaints/${complaintId}/recording`, {
+  return request<{ url: string; tracks?: RecordingTrack[] }>(`/admin/complaints/${complaintId}/recording`, {
     headers: { Authorization: `Bearer ${token}` },
   });
 }

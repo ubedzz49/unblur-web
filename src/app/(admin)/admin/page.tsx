@@ -11,7 +11,7 @@ import { Card, Pill } from "@/components/scoreboard/kit";
 import { PageHeader, PillTabs, ConfirmModal, Panel } from "@/components/admin/AdminKit";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import { AdminUserName } from "@/components/admin/AdminUserName";
-import { ApiError, ComplaintOutcome, AdminRole } from "@/lib/api";
+import { ApiError, ComplaintOutcome, AdminRole, RecordingTrack } from "@/lib/api";
 import { useIsSuperadmin } from "@/lib/auth";
 import { useAuth } from "@/lib/auth-context";
 import { Section } from "@/components/admin/nav";
@@ -51,6 +51,10 @@ import shared from "../../shared.module.css";
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+}
+
+function formatTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 
 /* --------------------------------- Overview -------------------------------- */
@@ -420,6 +424,8 @@ function ComplaintCard({ complaintStatus }: { complaintStatus: "open" | "resolve
   const [openResolveId, setOpenResolveId] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [outcome, setOutcome] = useState<ComplaintOutcome>("upheld");
+  // the recordings an admin has pulled, per complaint, played inline instead of in a new tab
+  const [recordings, setRecordings] = useState<Record<string, RecordingTrack[]>>({});
 
   async function handleResolve(complaintId: string) {
     setBusyId(complaintId);
@@ -438,8 +444,8 @@ function ComplaintCard({ complaintStatus }: { complaintStatus: "open" | "resolve
   async function handleViewRecording(complaintId: string) {
     setBusyId(complaintId);
     try {
-      const { url } = await getRecording.mutateAsync(complaintId);
-      window.open(url, "_blank", "noopener,noreferrer");
+      const { url, tracks } = await getRecording.mutateAsync(complaintId);
+      setRecordings((prev) => ({ ...prev, [complaintId]: tracks?.length ? tracks : [{ userId: null, startedAt: null, url }] }));
     } catch (err) {
       if (err instanceof ApiError && err.status === 404) {
         showToast("No recording available for this session (it may have already been deleted, or the recording window has closed).", "error");
@@ -515,16 +521,33 @@ function ComplaintCard({ complaintStatus }: { complaintStatus: "open" | "resolve
                 Resolve
               </Button>
             )}
-            <Button
-              type="button"
-              variant="secondary"
-              style={{ width: "auto" }}
-              disabled={busyId === c.id}
-              onClick={() => handleRefund(c.bookingId, c.id)}
-            >
-              Refund poster
-            </Button>
+            {/* upholding already refunds the poster, so a decided complaint has nothing to refund */}
+            {c.status === "open" && (
+              <Button
+                type="button"
+                variant="secondary"
+                style={{ width: "auto" }}
+                disabled={busyId === c.id}
+                onClick={() => handleRefund(c.bookingId, c.id)}
+              >
+                Refund poster
+              </Button>
+            )}
           </div>
+
+          {recordings[c.id] && (
+            <div style={{ marginTop: 14, display: "grid", gap: 10 }}>
+              {recordings[c.id].map((track) => (
+                <div key={track.url}>
+                  <p className={shared.muted} style={{ fontSize: 12, marginBottom: 4 }}>
+                    {track.userId ? <AdminUserName userId={track.userId} /> : "Whole session"}
+                    {track.startedAt ? `, from ${formatDate(track.startedAt)} ${formatTime(track.startedAt)}` : ""}
+                  </p>
+                  <audio controls preload="none" src={track.url} style={{ width: "100%" }} />
+                </div>
+              ))}
+            </div>
+          )}
 
           {openResolveId === c.id && (
             <div style={{ marginTop: 16, paddingTop: 16, borderTop: "1px solid var(--line)" }}>
