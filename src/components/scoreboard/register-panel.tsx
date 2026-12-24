@@ -7,7 +7,7 @@ export function RegisterPanel({
   payeeNote,
   status,
   onPay,
-  joinUrl,
+  hasRoom,
   onGetJoinUrl,
 }: {
   fee: number;
@@ -16,7 +16,7 @@ export function RegisterPanel({
   payeeNote: string;
   status: "idle" | "paying" | "joined";
   onPay: () => void;
-  joinUrl?: string | null;
+  hasRoom?: boolean;
   onGetJoinUrl?: () => void;
 }) {
   return (
@@ -47,7 +47,7 @@ export function RegisterPanel({
               onClick={onGetJoinUrl}
               className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground"
             >
-              <Video className="h-4 w-4" /> {joinUrl ? "Join meeting" : "Get join link"}
+              <Video className="h-4 w-4" /> {hasRoom ? "Join meeting" : "Get join link"}
             </button>
           </div>
         ) : (

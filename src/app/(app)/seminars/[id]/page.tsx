@@ -55,12 +55,8 @@ export default function SeminarDetailPage() {
   }
 
   async function handleGetJoinUrl() {
-    // if we already have a link, this is a "Join meeting" click -- just open the embed, no need
-    // to refetch. Otherwise it's a "Get join link" click, which lazily creates the room.
-    if (seminar.data?.joinUrl) {
-      setActiveJoinUrl(seminar.data.joinUrl);
-      return;
-    }
+    // always ask the server: it checks registration, creates the room the first time, and
+    // returns a link minted for this user (the stored room link is never sent to the browser)
     try {
       const result = await joinUrl.mutateAsync();
       setActiveJoinUrl(result.joinUrl);
@@ -101,7 +97,7 @@ export default function SeminarDetailPage() {
               status={joinUrl.isPending ? "loading" : "idle"}
               loadingLabel="Getting link…"
             >
-              {seminar.data.joinUrl ? "Join meeting" : "Get join link"}
+              {seminar.data.hasRoom ? "Join meeting" : "Get join link"}
             </Button>
           </Card>
         )}
@@ -113,7 +109,7 @@ export default function SeminarDetailPage() {
             payeeNote="90% goes to the host, 10% to the platform. Sandbox payment — no real charge."
             status={register.isSuccess ? "joined" : register.isPending ? "paying" : "idle"}
             onPay={handleRegister}
-            joinUrl={seminar.data.joinUrl}
+            hasRoom={seminar.data.hasRoom}
             onGetJoinUrl={handleGetJoinUrl}
           />
         )}
@@ -126,7 +122,7 @@ export default function SeminarDetailPage() {
               status={joinUrl.isPending ? "loading" : "idle"}
               loadingLabel="Getting link…"
             >
-              {seminar.data.joinUrl ? "Join meeting" : "Get join link"}
+              {seminar.data.hasRoom ? "Join meeting" : "Get join link"}
             </Button>
           </Card>
         )}

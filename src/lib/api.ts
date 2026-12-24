@@ -807,7 +807,8 @@ export interface Seminar {
   scheduledAt: string;
   durationMins: number;
   entryFeeCents: number;
-  joinUrl: string | null;
+  // whether a meeting room exists yet; each user's own link comes from the join-url endpoint
+  hasRoom: boolean;
   status: "scheduled" | "live" | "completed" | "cancelled";
   createdAt: string;
 }
@@ -872,7 +873,8 @@ export interface Gd {
   scheduledAt: string;
   durationMins: number;
   entryFeeCents: number;
-  joinUrl: string | null;
+  // whether a meeting room exists yet; each user's own link comes from the join-url endpoint
+  hasRoom: boolean;
   status: "scheduled" | "live" | "completed" | "cancelled";
   createdAt: string;
 }
