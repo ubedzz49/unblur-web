@@ -6,9 +6,10 @@ import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Card, Pill, SectionLabel } from "@/components/scoreboard/kit";
 import { useAiNotesDelivery } from "@/lib/queries/ai-notes";
+import { intlLocale } from "@/lib/i18n/intl-locale";
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString(intlLocale(), {
     month: "short",
     day: "numeric",
     hour: "numeric",

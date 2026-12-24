@@ -25,7 +25,7 @@ const ja: Dictionary = {
   "home.seeAll": "すべて見る",
   "home.yourScore": "あなたのスコア",
   "home.recentActivity": "最近のアクティビティ",
-  "home.recentActivityDesc": "フィードからの質問とオファー",
+  "home.recentActivityDesc": "最新のお知らせ",
   "home.noActivity": "まだ何もありません。アクティビティはここに表示されます。",
   "home.upcoming": "予定",
   "home.upcomingDesc": "予約とセミナー",

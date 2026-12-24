@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/Input";
 import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { useToast } from "@/components/ui/Toast";
+import { LockedFeature } from "@/components/LockedFeature";
+import { useMyStats } from "@/lib/queries/users";
 
 const ORGANIZER_FEE_RUPEES = 300; // matches GD_ORGANIZER_FEE_CENTS default on the service
 
@@ -16,6 +18,7 @@ export default function NewGdPage() {
   const router = useRouter();
   const toast = useToast();
   const eligibility = useGdEligibility();
+  const stats = useMyStats();
   const createGd = useCreateGd();
 
   const [topic, setTopic] = useState("");
@@ -25,12 +28,11 @@ export default function NewGdPage() {
 
   if (eligibility.isSuccess && !eligibility.data.canOrganizeGD) {
     return (
-      <PageTransition>
-        <div className="space-y-2 py-8">
-          <h1 className="text-fluid-title">Organize a GD</h1>
-          <p className="text-sm text-muted-foreground">You need 100+ minutes resolved to organize a GD.</p>
-        </div>
-      </PageTransition>
+      <LockedFeature
+        title="Organize a GD"
+        intro="Group discussions are organized by people who've already helped others. You unlock this at 100 minutes resolved."
+        requirements={[{ label: "Minutes resolved", have: stats.data?.minutesResolved ?? 0, need: 100 }]}
+      />
     );
   }
 

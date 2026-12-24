@@ -17,6 +17,7 @@ import { useTranslation } from "@/lib/i18n/context";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { relativeTime } from "@/lib/relative-time";
 import { isUpcomingBooking } from "@/lib/meeting-window";
+import { intlLocale } from "@/lib/i18n/intl-locale";
 
 const ACTIONS: { href: string; labelKey: TranslationKey; descKey: TranslationKey; icon: typeof PlusCircle; primary?: boolean }[] = [
   { href: "/doubts/new", labelKey: "home.postDoubt", descKey: "home.postDoubtDesc", icon: PlusCircle, primary: true },
@@ -107,7 +108,7 @@ export default function HomePage() {
               </div>
               <span
                 aria-hidden
-                className="pointer-events-none absolute -right-2 -top-3 hidden select-none text-[120px] leading-none opacity-90 sm:block"
+                className="pointer-events-none absolute -end-2 -top-3 hidden select-none text-[120px] leading-none opacity-90 sm:block"
               >
                 {heroEmoji}
               </span>
@@ -122,7 +123,7 @@ export default function HomePage() {
               {next ? (
                 <p className="mb-4 text-sm">
                   <span className="font-semibold">Next badge:</span>{" "}
-                  <span aria-hidden>{next.emoji}</span> {next.name} <span className="text-muted-foreground">({next.desc.toLowerCase()})</span>
+                  <span aria-hidden>{next.emoji}</span> {next.name} <span className="text-muted-foreground">· {next.desc}</span>
                 </p>
               ) : (
                 <p className="mb-4 text-sm font-semibold">You&apos;ve earned every badge. Legend! 🏆</p>
@@ -224,7 +225,7 @@ export default function HomePage() {
                     <div className="min-w-0">
                       <div className="truncate text-sm font-semibold">{b.durationMins} min session</div>
                       <div className="mt-0.5 text-xs text-muted-foreground">
-                        {new Date(b.slotAt).toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" })}
+                        {new Date(b.slotAt).toLocaleString(intlLocale(), { weekday: "short", hour: "numeric", minute: "2-digit" })}
                       </div>
                     </div>
                     <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -248,7 +249,7 @@ export default function HomePage() {
                 </div>
                 <div className="flex items-center justify-between gap-3 p-4">
                   <div>
-                    <h3 className="text-pretty text-sm font-bold leading-snug">{liveGd.topic}</h3>
+                    <h3 className="text-pretty text-sm font-bold leading-snug" translate="no">{liveGd.topic}</h3>
                     <div className="mt-1 text-xs text-muted-foreground">{liveGd.durationMins} min</div>
                   </div>
                   <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
@@ -275,8 +276,8 @@ export default function HomePage() {
               {exactMatches.map((d) => (
                 <Link key={d.id} href={`/doubts/${d.id}/resolve`}>
                   <Card interactive className="p-4">
-                    <h3 className="text-sm font-bold leading-snug">{d.title}</h3>
-                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{d.description}</p>
+                    <h3 className="text-sm font-bold leading-snug" translate="no">{d.title}</h3>
+                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground" translate="no">{d.description}</p>
                   </Card>
                 </Link>
               ))}

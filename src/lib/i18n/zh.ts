@@ -25,7 +25,7 @@ const zh: Dictionary = {
   "home.seeAll": "查看全部",
   "home.yourScore": "你的分数",
   "home.recentActivity": "近期活动",
-  "home.recentActivityDesc": "来自你动态的问题与提议",
+  "home.recentActivityDesc": "你的最新动态",
   "home.noActivity": "暂时还没有内容,你的活动会显示在这里。",
   "home.upcoming": "即将开始",
   "home.upcomingDesc": "预约和研讨会",

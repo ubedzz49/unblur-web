@@ -25,7 +25,7 @@ const es: Dictionary = {
   "home.seeAll": "Ver todo",
   "home.yourScore": "Tu puntuación",
   "home.recentActivity": "Actividad reciente",
-  "home.recentActivityDesc": "Dudas y ofertas de tu feed",
+  "home.recentActivityDesc": "Tus últimas novedades",
   "home.noActivity": "Aún no hay nada — tu actividad aparecerá aquí.",
   "home.upcoming": "Próximos",
   "home.upcomingDesc": "Reservas y seminarios",
