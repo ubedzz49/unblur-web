@@ -14,7 +14,7 @@ import { Card, LiveDot, SectionLabel, StatTile } from "@/components/scoreboard/k
 import { useTranslation } from "@/lib/i18n/context";
 import type { TranslationKey } from "@/lib/i18n/dictionaries";
 import { relativeTime } from "@/lib/relative-time";
-import type { Booking } from "@/lib/api";
+import { isUpcomingBooking } from "@/lib/meeting-window";
 
 const ACTIONS: { href: string; labelKey: TranslationKey; descKey: TranslationKey; icon: typeof PlusCircle; primary?: boolean }[] = [
   { href: "/doubts/new", labelKey: "home.postDoubt", descKey: "home.postDoubtDesc", icon: PlusCircle, primary: true },
@@ -22,10 +22,6 @@ const ACTIONS: { href: string; labelKey: TranslationKey; descKey: TranslationKey
   { href: "/gds", labelKey: "home.joinGd", descKey: "home.joinGdDesc", icon: Users },
   { href: "/seminars", labelKey: "home.seminars", descKey: "home.seminarsDesc", icon: Presentation },
 ];
-
-function isUpcoming(booking: Booking): boolean {
-  return booking.status === "scheduled";
-}
 
 export default function HomePage() {
   const me = useMe();
@@ -44,7 +40,7 @@ export default function HomePage() {
   const exactMatches = (feed.data ?? []).filter((d) => d.matchType === "exact").slice(0, 3);
 
   const upcomingBookings = [...(postedBookings.data ?? []), ...(resolvingBookings.data ?? [])]
-    .filter(isUpcoming)
+    .filter((b) => isUpcomingBooking(b))
     .sort((a, b) => new Date(a.slotAt).getTime() - new Date(b.slotAt).getTime())
     .slice(0, 4);
   const recentNotifications = (notifications.data ?? []).slice(0, 5);
