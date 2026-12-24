@@ -39,7 +39,7 @@ export default function LandingPage() {
     <div>
       <nav
         className="sticky top-0 z-10 flex items-center justify-between border-b px-6 py-6 backdrop-blur-md sm:px-16"
-        style={{ borderColor: "var(--line)", background: "rgba(15,14,20,0.85)" }}
+        style={{ borderColor: "var(--line)", background: "color-mix(in oklab, var(--ink) 86%, transparent)" }}
       >
         <Link href="/" className="flex items-center gap-2 text-[18px] font-bold" style={{ fontFamily: "var(--font-space-grotesk)" }}>
           <Logo size={16} />
@@ -153,7 +153,7 @@ export default function LandingPage() {
               className="rounded-[18px] border p-8 transition-transform hover:-translate-y-1.5"
               style={{ borderColor: "var(--line)", background: "var(--surface)" }}
             >
-              <h3 className="mb-3 text-[21px] font-semibold" style={{ fontFamily: "var(--font-fraunces)" }}>{c.title}</h3>
+              <h3 className="mb-3 text-[21px] font-semibold" style={{ fontFamily: "var(--font-heading)" }}>{c.title}</h3>
               <p className="text-sm" style={{ color: "var(--dim)" }}>{c.desc}</p>
               <div className="mt-4.5 border-t pt-4 text-[12.5px]" style={{ borderColor: "var(--line)", color: "var(--violet)" }}>{c.meta}</div>
             </div>
