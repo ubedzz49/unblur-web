@@ -818,7 +818,7 @@ function ConfirmModalShell({ title, children, onClose }: { title: string; childr
         style={{ background: "var(--surface-2)", border: "1px solid var(--line)", borderRadius: 16, padding: 26, maxWidth: 420, width: "90%" }}
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 style={{ fontFamily: "var(--font-fraunces), serif", fontSize: 18, marginBottom: 16 }}>{title}</h3>
+        <h3 style={{ fontFamily: "var(--font-heading), serif", fontSize: 18, marginBottom: 16 }}>{title}</h3>
         {children}
       </div>
     </div>

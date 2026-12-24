@@ -105,7 +105,7 @@ export default function LoginPage() {
           <Logo size={16} />
           unblur
         </div>
-        <h1 className="mb-2 text-center text-[26px] font-semibold" style={{ fontFamily: "var(--font-fraunces)" }}>Welcome back</h1>
+        <h1 className="mb-2 text-center text-[26px] font-semibold" style={{ fontFamily: "var(--font-heading)" }}>Welcome back</h1>
         <p className="mb-8 text-center text-sm" style={{ color: "var(--dim)" }}>Sign in to keep resolving, or post your first doubt.</p>
 
         <div className="mb-6 flex rounded-[10px] border p-1" style={{ borderColor: "var(--line)", background: "var(--surface)" }} role="tablist">

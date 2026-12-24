@@ -38,9 +38,9 @@
   --color-elevated: var(--surface-2);
   --color-live: var(--red);
 
-  --font-display: var(--font-fraunces);
+  --font-display: var(--font-heading);
   --font-numeric: var(--font-space-grotesk);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-body);
 
   --radius-sm: 8px;
   --radius-md: 10px;
@@ -50,8 +50,8 @@
   --radius-3xl: 24px;
 }
 
-/* Single committed dark theme -- these mockups have no light mode, and none is
- * built here. Every color below is taken verbatim from the delivered design files. */
+/* Base values: the "midnight" look, also what shows before a look is applied. Every other
+ * look overrides these per :root[data-theme] below. */
 :root {
   --ink: #0f0e14;
   --ink-strong: #1a1330;
@@ -83,7 +83,233 @@
   --radius: 12px;
   --shell-shadow: none;
   --shell-border-w: 1px;
-  --shell-font-display: var(--font-fraunces), serif;
+  --shell-font-display: var(--font-heading), serif;
+}
+
+/* ---------- Looks: ten colour themes (lib/looks.ts says who gets which by default) ---------- */
+
+:root[data-theme="playground"] {
+  --ink: #fff8e7;
+  --ink-strong: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #fff1cc;
+  --paper: #2b2350;
+  --dim: #625a86;
+  --violet: #2f80ed;
+  --violet-dim: rgba(47,128,237,0.14);
+  --line: rgba(43,35,80,0.12);
+  --green: #1f9d5c;
+  --coral: #e8663d;
+  --red: #d64545;
+  --gold: #b7791f;
+  --blue: #2f80ed;
+  --radius: 20px;
+}
+
+:root[data-theme="bubblegum"] {
+  --ink: #fdf2ff;
+  --ink-strong: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f6e3ff;
+  --paper: #3a2150;
+  --dim: #6f5a82;
+  --violet: #b03fd6;
+  --violet-dim: rgba(176,63,214,0.14);
+  --line: rgba(58,33,80,0.12);
+  --green: #1f9d5c;
+  --coral: #e8663d;
+  --red: #d64545;
+  --gold: #b7791f;
+  --blue: #4f6bed;
+  --radius: 20px;
+}
+
+:root[data-theme="spark"] {
+  --ink: #0b1026;
+  --ink-strong: #04121a;
+  --surface: #131a38;
+  --surface-2: #1b2450;
+  --paper: #eef2ff;
+  --dim: #a3add6;
+  --violet: #22d3ee;
+  --violet-dim: rgba(34,211,238,0.16);
+  --line: rgba(238,242,255,0.10);
+  --green: #34d399;
+  --coral: #fb7185;
+  --red: #f87171;
+  --gold: #facc15;
+  --blue: #60a5fa;
+  --radius: 16px;
+}
+
+:root[data-theme="focus"] {
+  --ink: #f4f7fb;
+  --ink-strong: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #e9eff8;
+  --paper: #1e2a3b;
+  --dim: #566579;
+  --violet: #2f62c9;
+  --violet-dim: rgba(47,98,201,0.12);
+  --line: rgba(30,42,59,0.12);
+  --green: #1e8e55;
+  --coral: #d9622f;
+  --red: #c93c3c;
+  --gold: #a86f00;
+  --blue: #2f62c9;
+  --radius: 12px;
+}
+
+:root[data-theme="midnight"] {
+  --ink: #0f0e14;
+  --ink-strong: #1a1330;
+  --surface: #181722;
+  --surface-2: #1f1e2c;
+  --paper: #f3f1ea;
+  --dim: #9a96a8;
+  --violet: #a78bfa;
+  --violet-dim: rgba(167,139,250,0.15);
+  --line: rgba(243,241,234,0.09);
+  --green: #7fd99a;
+  --coral: #ff8a65;
+  --red: #ff6b6b;
+  --gold: #f5c451;
+  --blue: #7fb3ff;
+  --radius: 12px;
+}
+
+:root[data-theme="ocean"] {
+  --ink: #071a1f;
+  --ink-strong: #042f2e;
+  --surface: #0d262d;
+  --surface-2: #12323b;
+  --paper: #e6f4f1;
+  --dim: #91b5b0;
+  --violet: #2dd4bf;
+  --violet-dim: rgba(45,212,191,0.15);
+  --line: rgba(230,244,241,0.10);
+  --green: #6ee7a8;
+  --coral: #fb923c;
+  --red: #f87171;
+  --gold: #fbbf24;
+  --blue: #7dd3fc;
+  --radius: 12px;
+}
+
+:root[data-theme="professional"] {
+  --ink: #f7f7f8;
+  --ink-strong: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eef0f3;
+  --paper: #16181d;
+  --dim: #555b68;
+  --violet: #1f3a8a;
+  --violet-dim: rgba(31,58,138,0.10);
+  --line: rgba(22,24,29,0.11);
+  --green: #1e7f4f;
+  --coral: #c2571f;
+  --red: #c0392b;
+  --gold: #9a6700;
+  --blue: #1f4fbf;
+  --radius: 10px;
+}
+
+:root[data-theme="forest"] {
+  --ink: #f3f6f0;
+  --ink-strong: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #e6ede1;
+  --paper: #1f2a1f;
+  --dim: #56655a;
+  --violet: #2f7d4f;
+  --violet-dim: rgba(47,125,79,0.12);
+  --line: rgba(31,42,31,0.12);
+  --green: #2f7d4f;
+  --coral: #c2571f;
+  --red: #c0392b;
+  --gold: #9a6700;
+  --blue: #2b6cb0;
+  --radius: 14px;
+}
+
+:root[data-theme="sunset"] {
+  --ink: #1a1012;
+  --ink-strong: #2a0f07;
+  --surface: #24171a;
+  --surface-2: #2e1e22;
+  --paper: #fbede6;
+  --dim: #c4a49b;
+  --violet: #ff8a5b;
+  --violet-dim: rgba(255,138,91,0.16);
+  --line: rgba(251,237,230,0.10);
+  --green: #86efac;
+  --coral: #ffb38a;
+  --red: #ff7a7a;
+  --gold: #fcd34d;
+  --blue: #93c5fd;
+  --radius: 14px;
+}
+
+:root[data-theme="contrast"] {
+  --ink: #000000;
+  --ink-strong: #000000;
+  --surface: #0b0b0b;
+  --surface-2: #161616;
+  --paper: #ffffff;
+  --dim: #d4d4d4;
+  --violet: #ffd400;
+  --violet-dim: rgba(255,212,0,0.18);
+  --line: rgba(255,255,255,0.35);
+  --green: #4ade80;
+  --coral: #fb923c;
+  --red: #ff5c5c;
+  --gold: #ffd400;
+  --blue: #7cc4ff;
+  --radius: 8px;
+}
+
+/* light themes: soft shadows give cards their edge instead of a glow */
+:root[data-theme="playground"],
+:root[data-theme="bubblegum"],
+:root[data-theme="focus"],
+:root[data-theme="professional"],
+:root[data-theme="forest"] {
+  --shell-shadow: 0 1px 2px rgba(20, 20, 40, 0.06), 0 6px 20px rgba(20, 20, 40, 0.05);
+}
+
+/* ---------- Looks: six font themes ---------- */
+:root {
+  --font-body: var(--font-inter);
+  --font-heading: var(--font-fraunces);
+}
+:root[data-font="rounded"] {
+  --font-body: var(--font-nunito);
+  --font-heading: var(--font-nunito);
+}
+:root[data-font="friendly"] {
+  --font-body: var(--font-nunito);
+  --font-heading: var(--font-baloo);
+}
+:root[data-font="readable"] {
+  --font-body: var(--font-lexend);
+  --font-heading: var(--font-lexend);
+}
+:root[data-font="clean"] {
+  --font-body: var(--font-inter);
+  --font-heading: var(--font-inter);
+}
+:root[data-font="classic"] {
+  --font-body: var(--font-inter);
+  --font-heading: var(--font-fraunces);
+}
+:root[data-font="hyperlegible"] {
+  --font-body: var(--font-atkinson);
+  --font-heading: var(--font-atkinson);
+}
+/* rounded and friendly looks are for younger readers: slightly larger text, per children's UX guidance */
+:root[data-font="rounded"] body,
+:root[data-font="friendly"] body {
+  font-size: 1.04rem;
 }
 
 /* Element defaults live in the base layer. Unlayered rules beat every Tailwind utility in v4,
@@ -111,7 +337,7 @@
     min-height: 100%;
     color: var(--paper);
     background: var(--ink);
-    font-family: var(--font-inter), "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    font-family: var(--font-body), "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -164,14 +390,14 @@
 
 /* Fluid headline sizes -- scales with viewport instead of one hard breakpoint jump */
 .text-fluid-display {
-  font-family: var(--font-fraunces), serif;
+  font-family: var(--font-heading), serif;
   font-weight: 700;
   font-size: clamp(2rem, 1.2rem + 4vw, 3.5rem);
   line-height: 1.12;
 }
 
 .text-fluid-title {
-  font-family: var(--font-fraunces), serif;
+  font-family: var(--font-heading), serif;
   font-size: clamp(1.35rem, 1rem + 1.6vw, 1.9rem);
   line-height: 1.15;
   font-weight: 600;

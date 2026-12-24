@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Space_Grotesk, Inter } from "next/font/google";
+import { Atkinson_Hyperlegible, Baloo_2, Fraunces, Inter, Lexend, Nunito, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeScript } from "./theme-script";
 import { Providers } from "./providers";
@@ -22,6 +22,18 @@ const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+// the font themes in lib/looks.ts: rounded and friendly for younger readers, Lexend for
+// reading comfort, Atkinson Hyperlegible for low vision
+const nunito = Nunito({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-nunito", display: "swap" });
+const baloo = Baloo_2({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-baloo", display: "swap" });
+const lexend = Lexend({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-lexend", display: "swap" });
+const atkinson = Atkinson_Hyperlegible({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  variable: "--font-atkinson",
   display: "swap",
 });
 
@@ -49,7 +61,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${spaceGrotesk.variable} ${inter.variable}`}>
+    <html
+      lang="en"
+      data-theme="midnight"
+      data-font="classic"
+      suppressHydrationWarning
+      className={[fraunces, spaceGrotesk, inter, nunito, baloo, lexend, atkinson].map((f) => f.variable).join(" ")}
+    >
       <head>
         <ThemeScript />
       </head>

@@ -12,10 +12,11 @@ import { Avatar } from "@/components/ui/Avatar";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { ExpertisePicker } from "@/components/ExpertisePicker";
 import { Logo } from "@/components/Logo";
+import { AboutYouPicker } from "@/components/AboutYouPicker";
 import shared from "../shared.module.css";
 import styles from "./onboarding.module.css";
 
-const TOTAL_STEPS = 3;
+const TOTAL_STEPS = 4;
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -110,17 +111,9 @@ export default function OnboardingPage() {
 
         {step === 2 && (
           <div>
-            <h1 className={styles.stepTitle}>Add a photo</h1>
-            <p className={styles.stepHint}>Optional — it helps people recognize you in sessions.</p>
-            <div className={styles.avatarWrap}>
-              <Avatar
-                photoUrl={me.data?.photoUrl ?? null}
-                name={me.data?.name ?? name}
-                uploading={uploadPhoto.isPending}
-                onFileSelected={handlePhotoSelected}
-                onInvalidFile={(message) => showToast(message, "error")}
-              />
-            </div>
+            <h1 className={styles.stepTitle}>A little about you</h1>
+            <p className={styles.stepHint}>We&apos;ll set Unblur up to suit you. You can change the look any time.</p>
+            <AboutYouPicker />
             <div className={styles.actions}>
               <Button type="button" onClick={() => setStep(3)}>
                 Continue
@@ -133,6 +126,30 @@ export default function OnboardingPage() {
         )}
 
         {step === 3 && (
+          <div>
+            <h1 className={styles.stepTitle}>Add a photo</h1>
+            <p className={styles.stepHint}>Optional — it helps people recognize you in sessions.</p>
+            <div className={styles.avatarWrap}>
+              <Avatar
+                photoUrl={me.data?.photoUrl ?? null}
+                name={me.data?.name ?? name}
+                uploading={uploadPhoto.isPending}
+                onFileSelected={handlePhotoSelected}
+                onInvalidFile={(message) => showToast(message, "error")}
+              />
+            </div>
+            <div className={styles.actions}>
+              <Button type="button" onClick={() => setStep(4)}>
+                Continue
+              </Button>
+              <button type="button" className={styles.skip} onClick={() => setStep(4)}>
+                Skip for now
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === 4 && (
           <div>
             <h1 className={styles.stepTitle}>What do you know?</h1>
             <p className={styles.stepHint}>
