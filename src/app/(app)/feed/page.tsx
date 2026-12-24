@@ -1,5 +1,6 @@
 "use client";
 
+import { formatAvgRating } from "@/lib/format-rating";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -383,7 +384,7 @@ export default function FeedPage() {
           </div>
           <div className="mb-3.5 rounded-xl border p-4" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
             <div className="num text-[22px] font-bold" style={{ color: "var(--violet)" }}>
-              {myStats.data ? myStats.data.avgRating.toFixed(1) : "—"}
+              {myStats.data ? formatAvgRating(myStats.data) : "—"}
             </div>
             <div className="mt-0.5 text-xs" style={{ color: "var(--dim)" }}>average rating</div>
           </div>

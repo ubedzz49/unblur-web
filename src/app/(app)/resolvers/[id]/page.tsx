@@ -1,5 +1,6 @@
 "use client";
 
+import { formatAvgRating } from "@/lib/format-rating";
 import { useParams } from "next/navigation";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { Skeleton } from "@/components/ui/Skeleton";
@@ -63,7 +64,7 @@ export default function ResolverProfilePage() {
         <StatStrip
           className="mb-8"
           stats={[
-            { value: data.stats.avgRating.toFixed(1), label: "average rating" },
+            { value: formatAvgRating(data.stats), label: "average rating" },
             { value: data.stats.minutesResolved, label: "minutes resolved" },
             { value: data.stats.eligibility.canHostSeminar ? "Yes" : "No", label: "seminar eligible" },
             { value: data.stats.gdPoints, label: "GD score" },
