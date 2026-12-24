@@ -1,5 +1,6 @@
 "use client";
 
+import { formatAvgRating } from "@/lib/format-rating";
 import Link from "next/link";
 import { useState } from "react";
 import { useSeminarEligibility, useSeminars } from "@/lib/queries/seminars";
@@ -20,7 +21,7 @@ function HostRow({ hostUserId }: { hostUserId: string }) {
       <span className="h-6.5 w-6.5 shrink-0 rounded-full" style={{ background: "var(--violet-dim)" }} />
       <span className="text-[12.5px]" style={{ color: "var(--dim)" }}>
         {host.data?.name ?? "Resolver"}
-        {host.data ? `, ${host.data.stats.avgRating.toFixed(1)} average rating` : ""}
+        {host.data && host.data.stats.ratingCount > 0 ? `, ${formatAvgRating(host.data.stats)} average rating` : ""}
       </span>
     </div>
   );
