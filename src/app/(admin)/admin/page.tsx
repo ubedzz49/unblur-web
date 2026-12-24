@@ -48,13 +48,15 @@ import {
   useUpdateGatewayRoutes,
 } from "@/lib/queries/admin";
 import shared from "../../shared.module.css";
+import { intlLocale } from "@/lib/i18n/intl-locale";
+import { humanStatus } from "@/lib/event-status";
 
 function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString(intlLocale(), { year: "numeric", month: "short", day: "numeric" });
 }
 
 function formatTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString(intlLocale(), { hour: "numeric", minute: "2-digit" });
 }
 
 /* --------------------------------- Overview -------------------------------- */
@@ -106,7 +108,7 @@ function OverviewSection({ onNavigate }: { onNavigate: (s: Section) => void }) {
                 {entry.action} — {entry.targetType}:{entry.targetId.slice(0, 8)}
               </span>
               <span style={{ color: "var(--dim)", whiteSpace: "nowrap" }}>
-                {entry.adminUsername}, {new Date(entry.createdAt).toLocaleString()}
+                {entry.adminUsername}, {new Date(entry.createdAt).toLocaleString(intlLocale())}
               </span>
             </div>
           ))}
@@ -498,7 +500,7 @@ function ComplaintCard({ complaintStatus }: { complaintStatus: "open" | "resolve
               {c.status === "resolved" ? `Resolved — ${c.outcome}` : "Open"}
             </Pill>
           </div>
-          <p style={{ marginBottom: 8 }}>{c.reason}</p>
+          <p style={{ marginBottom: 8 }} translate="no">{c.reason}</p>
           <p className={shared.muted} style={{ marginBottom: 10, fontSize: 12 }}>
             Filed by <AdminUserName userId={c.complainantUserId} />, {formatDate(c.createdAt)}
           </p>
@@ -875,11 +877,11 @@ function SeminarsTab() {
           <tbody>
             {seminars.data?.map((seminar) => (
               <tr key={seminar.id} style={{ borderBottom: "1px solid var(--line)" }}>
-                <td style={{ padding: 8, fontWeight: 700 }}>{seminar.title}</td>
-                <td style={{ padding: 8 }}>{new Date(seminar.scheduledAt).toLocaleString()}</td>
+                <td style={{ padding: 8, fontWeight: 700 }} translate="no">{seminar.title}</td>
+                <td style={{ padding: 8 }}>{new Date(seminar.scheduledAt).toLocaleString(intlLocale())}</td>
                 <td style={{ padding: 8 }}>
                   <Pill tone={seminar.status === "cancelled" ? "danger" : seminar.status === "completed" ? "success" : "outline"}>
-                    {seminar.status}
+                    {humanStatus(seminar.status)}
                   </Pill>
                 </td>
                 <td style={{ padding: 8 }}>
@@ -950,10 +952,10 @@ function GdsTab() {
           <tbody>
             {gds.data?.map((gd) => (
               <tr key={gd.id} style={{ borderBottom: "1px solid var(--line)" }}>
-                <td style={{ padding: 8, fontWeight: 700 }}>{gd.topic}</td>
-                <td style={{ padding: 8 }}>{new Date(gd.scheduledAt).toLocaleString()}</td>
+                <td style={{ padding: 8, fontWeight: 700 }} translate="no">{gd.topic}</td>
+                <td style={{ padding: 8 }}>{new Date(gd.scheduledAt).toLocaleString(intlLocale())}</td>
                 <td style={{ padding: 8 }}>
-                  <Pill tone={gd.status === "cancelled" ? "danger" : gd.status === "completed" ? "success" : "outline"}>{gd.status}</Pill>
+                  <Pill tone={gd.status === "cancelled" ? "danger" : gd.status === "completed" ? "success" : "outline"}>{humanStatus(gd.status)}</Pill>
                 </td>
                 <td style={{ padding: 8 }}>
                   <CancelReferenceButton status={gd.status} busy={busyId === gd.id} onCancel={() => setPending({ id: gd.id, topic: gd.topic })} />
@@ -1225,7 +1227,7 @@ function AuditLogSection() {
             <tbody>
               {auditLog.data?.map((entry) => (
                 <tr key={entry.id} style={{ borderBottom: "1px solid var(--line)" }}>
-                  <td style={{ padding: 8 }}>{new Date(entry.createdAt).toLocaleString()}</td>
+                  <td style={{ padding: 8 }}>{new Date(entry.createdAt).toLocaleString(intlLocale())}</td>
                   <td style={{ padding: 8 }}>{entry.adminUsername}</td>
                   <td style={{ padding: 8 }}>{entry.action}</td>
                   <td style={{ padding: 8 }}>
@@ -1366,9 +1368,9 @@ function PayoutsSection() {
                 <tr key={p.id} style={{ borderBottom: "1px solid var(--line)" }}>
                   <td style={{ padding: 8 }}><AdminUserName userId={p.userId} /></td>
                   <td style={{ padding: 8 }}>{centsToRupees(p.amountCents)}</td>
-                  <td style={{ padding: 8 }}><Pill tone={p.status === "completed" ? "success" : p.status === "failed" || p.status === "withheld" ? "danger" : "neutral"}>{p.status}</Pill></td>
-                  <td style={{ padding: 8 }} className={shared.muted}>{p.holdUntil ? new Date(p.holdUntil).toLocaleString() : "—"}</td>
-                  <td style={{ padding: 8 }} className={shared.muted}>{new Date(p.createdAt).toLocaleDateString()}</td>
+                  <td style={{ padding: 8 }}><Pill tone={p.status === "completed" ? "success" : p.status === "failed" || p.status === "withheld" ? "danger" : "neutral"}>{humanStatus(p.status)}</Pill></td>
+                  <td style={{ padding: 8 }} className={shared.muted}>{p.holdUntil ? new Date(p.holdUntil).toLocaleString(intlLocale()) : "—"}</td>
+                  <td style={{ padding: 8 }} className={shared.muted}>{new Date(p.createdAt).toLocaleDateString(intlLocale())}</td>
                 </tr>
               ))}
             </tbody>
@@ -1413,9 +1415,9 @@ function DoubtsSection() {
             <tbody>
               {rows.map((d) => (
                 <tr key={d.id} style={{ borderBottom: "1px solid var(--line)" }}>
-                  <td style={{ padding: 8 }}>{d.title}</td>
-                  <td style={{ padding: 8 }}><Pill tone={d.status === "open" ? "neutral" : d.status === "resolved" ? "success" : "danger"}>{d.status}</Pill></td>
-                  <td style={{ padding: 8 }} className={shared.muted}>{new Date(d.createdAt).toLocaleString()}</td>
+                  <td style={{ padding: 8 }} translate="no">{d.title}</td>
+                  <td style={{ padding: 8 }}><Pill tone={d.status === "open" ? "neutral" : d.status === "resolved" ? "success" : "danger"}>{humanStatus(d.status)}</Pill></td>
+                  <td style={{ padding: 8 }} className={shared.muted}>{new Date(d.createdAt).toLocaleString(intlLocale())}</td>
                 </tr>
               ))}
             </tbody>

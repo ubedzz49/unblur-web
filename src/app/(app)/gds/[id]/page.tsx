@@ -17,6 +17,7 @@ import { useToast } from "@/components/ui/Toast";
 import { RegisterPanel } from "@/components/scoreboard/register-panel";
 import { confirmPayment } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { eventStatusLabel } from "@/lib/event-status";
 
 const RULES = [
   { icon: Users, title: "Max 3 speakers", desc: "Only three people hold the mic at once." },
@@ -215,12 +216,12 @@ export default function GdDetailPage() {
   return (
     <PageTransition>
       <section style={{ padding: "32px 0" }}>
-        <h1 className="text-fluid-title">{gd.data.topic}</h1>
+        <h1 className="text-fluid-title mb-5" translate="no">{gd.data.topic}</h1>
         <Card className="p-5">
           <div className="mb-3">
             <Pill tone={gd.data.status === "live" ? "live" : gd.data.status === "cancelled" ? "danger" : "outline"}>
               {gd.data.status === "live" && <LiveDot />}
-              {gd.data.status.replace("_", " ")}
+              {eventStatusLabel(gd.data.status)}
             </Pill>
           </div>
           <p className="num text-sm text-muted-foreground">{formatSessionTime(gd.data.scheduledAt)}</p>

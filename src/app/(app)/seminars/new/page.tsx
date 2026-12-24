@@ -10,11 +10,14 @@ import { DateTimePicker } from "@/components/ui/DateTimePicker";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { useToast } from "@/components/ui/Toast";
 import { Card } from "@/components/scoreboard/kit";
+import { LockedFeature } from "@/components/LockedFeature";
+import { useMyStats } from "@/lib/queries/users";
 
 export default function NewSeminarPage() {
   const router = useRouter();
   const toast = useToast();
   const eligibility = useSeminarEligibility();
+  const stats = useMyStats();
   const createSeminar = useCreateSeminar();
 
   const [title, setTitle] = useState("");
@@ -25,17 +28,14 @@ export default function NewSeminarPage() {
 
   if (eligibility.isSuccess && !eligibility.data.canHostSeminar) {
     return (
-      <PageTransition>
-        <div className="space-y-6 py-8">
-          <h1 className="text-fluid-title">Host a seminar</h1>
-          <Card className="p-4">
-            <p className="text-sm text-muted-foreground">
-              You need <span className="num font-semibold text-foreground">300+</span> minutes resolved and a{" "}
-              <span className="num font-semibold text-foreground">3.5+</span> average rating to host a seminar.
-            </p>
-          </Card>
-        </div>
-      </PageTransition>
+      <LockedFeature
+        title="Host a seminar"
+        intro="Seminars are hosted by people with a track record of helping. You unlock this at 300 minutes resolved and a 3.5 average rating."
+        requirements={[
+          { label: "Minutes resolved", have: stats.data?.minutesResolved ?? 0, need: 300 },
+          { label: "Average rating", have: Number((stats.data?.avgRating ?? 0).toFixed(1)), need: 3.5 },
+        ]}
+      />
     );
   }
 

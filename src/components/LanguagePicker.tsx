@@ -18,8 +18,8 @@ export function LanguagePicker() {
           aria-pressed={locale.code === localeCode}
           className={cn(styles.item, locale.code === localeCode && styles.itemActive)}
         >
-          <span className={styles.native}>{locale.nativeName}</span>
-          <span className={styles.english}>{locale.englishName}</span>
+          <span className={styles.native} translate="no">{locale.nativeName}</span>
+          <span className={styles.english} translate="no">{locale.englishName}</span>
         </button>
       ))}
     </div>

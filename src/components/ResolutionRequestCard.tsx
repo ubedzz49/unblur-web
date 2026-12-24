@@ -6,6 +6,7 @@ import { useToast } from "@/components/ui/Toast";
 import { useRouter } from "next/navigation";
 import { useAcceptResolutionRequest, useRejectResolutionRequest } from "@/lib/queries/resolution";
 import { ResolutionRequest, ResolutionRequestStatus } from "@/lib/api";
+import { intlLocale } from "@/lib/i18n/intl-locale";
 
 const STATUS_LABEL: Record<ResolutionRequestStatus, string> = {
   pending: "Pending",
@@ -29,7 +30,7 @@ function formatAmount(amountCents: number): string {
 }
 
 function formatSlot(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString(intlLocale(), {
     weekday: "short",
     month: "short",
     day: "numeric",

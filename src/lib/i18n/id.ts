@@ -25,7 +25,7 @@ const id: Dictionary = {
   "home.seeAll": "Lihat semua",
   "home.yourScore": "Skormu",
   "home.recentActivity": "Aktivitas terbaru",
-  "home.recentActivityDesc": "Pertanyaan dan tawaran dari feed Anda",
+  "home.recentActivityDesc": "Kabar terbaru untukmu",
   "home.noActivity": "Belum ada apa-apa — aktivitas Anda akan muncul di sini.",
   "home.upcoming": "Mendatang",
   "home.upcomingDesc": "Pemesanan dan seminar",

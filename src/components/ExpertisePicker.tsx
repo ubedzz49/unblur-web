@@ -122,7 +122,7 @@ export function ExpertisePicker() {
           ref={searchInput}
           className={styles.searchInput}
           type="text"
-          placeholder="Search subjects, exams, or skills (e.g. Mathematics, CAT, Excel)"
+          placeholder="Search subjects, exams or skills"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => {

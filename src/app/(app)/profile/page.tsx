@@ -17,6 +17,7 @@ import { AboutYouPicker } from "@/components/AboutYouPicker";
 import { LookPicker } from "@/components/LookPicker";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/lib/api";
+import { intlLocale } from "@/lib/i18n/intl-locale";
 
 /** Merges what the app used to split into separate Profile and Settings pages into
  * ONE dashboard per profile-dashboard.html: identity header, stat strip, eligibility
@@ -137,7 +138,7 @@ export default function ProfilePage() {
                 {me.data.name || "Your profile"}
               </h1>
               <p className="text-[13.5px] text-muted-foreground">
-                {me.data.email ?? me.data.phone ?? "Member since " + new Date(me.data.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" })}
+                {me.data.email ?? me.data.phone ?? `Member since ${new Date(me.data.createdAt).toLocaleDateString(intlLocale(), { month: "long", year: "numeric" })}`}
               </p>
             </div>
           </div>

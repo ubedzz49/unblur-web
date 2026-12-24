@@ -83,7 +83,7 @@ export function UserSearchSelect({
                 onClick={() => handleSelect(user)}
               >
                 <span className={selectStyles.optionUsername}>@{user.username}</span>
-                {user.name && <span className={selectStyles.optionName}>{user.name}</span>}
+                {user.name && <span className={selectStyles.optionName} translate="no">{user.name}</span>}
               </button>
             ))}
           </div>

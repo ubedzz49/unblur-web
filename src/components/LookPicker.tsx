@@ -92,7 +92,7 @@ export function LookPicker() {
               </div>
               {selected && (
                 <span
-                  className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full"
+                  className="absolute end-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full"
                   style={{ background: "var(--violet)", color: "var(--ink-strong)" }}
                 >
                   <Check size={13} strokeWidth={3} />
