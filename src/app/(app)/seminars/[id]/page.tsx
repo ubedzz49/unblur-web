@@ -107,7 +107,7 @@ export default function SeminarDetailPage() {
             fee={seminar.data.entryFeeCents / 100}
             cta={seminar.data.entryFeeCents > 0 ? "Register and pay (sandbox)" : "Register"}
             payeeNote="90% goes to the host, 10% to the platform. Sandbox payment — no real charge."
-            status={register.isSuccess ? "joined" : register.isPending ? "paying" : "idle"}
+            status={register.isSuccess || seminar.data.viewerRegistered ? "joined" : register.isPending ? "paying" : "idle"}
             onPay={handleRegister}
             hasRoom={seminar.data.hasRoom}
             onGetJoinUrl={handleGetJoinUrl}
