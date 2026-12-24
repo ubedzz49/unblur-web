@@ -19,4 +19,6 @@ jobs:
       - run: npm install
       - run: npm run lint
       - run: npm test
-      - run: npm run build
+      # next/font/google downloads the fonts at build time and that fetch fails now and then
+      # on the runner; one retry after a short pause clears it without hiding real build errors
+      - run: npm run build || (sleep 20 && npm run build)
