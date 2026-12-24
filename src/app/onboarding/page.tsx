@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useMe, useUpdateProfile, useUploadProfilePhoto } from "@/lib/queries/users";
 import { useToast } from "@/components/ui/Toast";
 import { Button } from "@/components/ui/Button";
@@ -28,9 +29,13 @@ export default function OnboardingPage() {
   const [name, setName] = useState("");
   const [savingName, setSavingName] = useState(false);
 
+  const hydrated = useHydrated();
+
+  // wait for hydration: before it, isLoggedIn is false even with a saved token, and
+  // redirecting on that sent anyone who reloaded mid-onboarding back to /login
   useEffect(() => {
-    if (!isLoggedIn) router.replace("/login");
-  }, [isLoggedIn, router]);
+    if (hydrated && !isLoggedIn) router.replace("/login");
+  }, [hydrated, isLoggedIn, router]);
 
   function finish() {
     router.replace("/home");

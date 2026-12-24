@@ -1,18 +1,10 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { useHydrated } from "@/lib/use-hydrated";
 import { useIsAdmin } from "@/lib/auth";
-
-function noopSubscribe() {
-  return () => {};
-}
-
-// same hydration-guard trick as (app)/layout.tsx -- see that file's comment
-function useHydrated(): boolean {
-  return useSyncExternalStore(noopSubscribe, () => true, () => false);
-}
 
 // The admin dashboard gets its own persistent left sidebar (see admin/Sidebar.tsx), not the
 // main app's top nav or the centered `.wrap` column -- so this layout stays a thin guard and
