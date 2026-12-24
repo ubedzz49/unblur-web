@@ -24,6 +24,7 @@ import { RequesterRow } from "@/components/DoubtRequestsModal";
 import { ApiError, Booking, BookingStatus, Doubt, ResolutionRequest, ResolutionRequestStatus } from "@/lib/api";
 import { relativeTime } from "@/lib/relative-time";
 import { isMeetingWindowOver } from "@/lib/meeting-window";
+import { useNow } from "@/lib/use-now";
 import { useComplaint, useFileComplaint } from "@/lib/queries/complaints";
 import { useMyAiNotes } from "@/lib/queries/ai-notes";
 import { VideoCallEmbed } from "@/components/VideoCallEmbed";
@@ -34,12 +35,14 @@ const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
   scheduled: "Scheduled",
   completed: "Completed",
   cancelled: "Cancelled",
+  missed: "Missed, refunded",
 };
 
 const BOOKING_STATUS_TONE: Record<BookingStatus, "outline" | "gold" | "danger"> = {
   scheduled: "outline",
   completed: "gold",
   cancelled: "danger",
+  missed: "danger",
 };
 
 const REQUEST_STATUS_TONE: Record<ResolutionRequestStatus, "outline" | "gold" | "danger"> = {
@@ -50,6 +53,10 @@ const REQUEST_STATUS_TONE: Record<ResolutionRequestStatus, "outline" | "gold" | 
 
 function formatAmount(amountCents: number): string {
   return `₹${(amountCents / 100).toFixed(0)}`;
+}
+
+function formatTime(date: Date): string {
+  return date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
 }
 
 function formatSlot(iso: string): string {
@@ -254,6 +261,12 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
 
   const canAct = booking.status === "scheduled";
   const meetingEnded = isMeetingWindowOver(booking.slotAt, booking.durationMins);
+  const now = useNow(15_000);
+  // Complete opens once 90% of the session has passed (the server enforces the same rule), and
+  // Cancel closes once it has started, so a session can't be taken and then refunded
+  const completableAt = booking.completableAt ? new Date(booking.completableAt) : null;
+  const canComplete = !completableAt || now >= completableAt.getTime();
+  const started = now >= new Date(booking.slotAt).getTime();
 
   // filtered client-side -- the list is small (one row per session with the toggle on), not
   // worth a per-booking backend lookup
@@ -329,12 +342,20 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
           ))}
         {canAct && (
           <>
-            <Button type="button" style={{ width: "auto" }} disabled={busy} onClick={handleComplete}>
-              Complete
+            <Button
+              type="button"
+              style={{ width: "auto" }}
+              disabled={busy || !canComplete}
+              title={canComplete ? undefined : "You can mark the session complete once 90% of its time has passed"}
+              onClick={handleComplete}
+            >
+              {canComplete || !completableAt ? "Complete" : `Complete from ${formatTime(completableAt)}`}
             </Button>
-            <Button type="button" variant="secondary" style={{ width: "auto" }} disabled={busy} onClick={handleCancel}>
-              Cancel
-            </Button>
+            {!started && (
+              <Button type="button" variant="secondary" style={{ width: "auto" }} disabled={busy} onClick={handleCancel}>
+                Cancel
+              </Button>
+            )}
           </>
         )}
       </div>
@@ -347,8 +368,16 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
 
       {booking.status === "scheduled" && !meetingEnded && booking.joinUrl && sessionsRecorded() && (
         <p className="mt-2 text-xs text-muted-foreground">
-          This session is recorded for quality and safety. The recording is kept for an hour
-          after the session ends, then deleted.
+          This session is recorded for quality and safety. The recording is kept for an hour after
+          the session ends (longer if you report a problem), then deleted.
+        </p>
+      )}
+
+      {booking.status === "missed" && (
+        <p className="mt-2.5 text-xs text-muted-foreground">
+          {role === "poster"
+            ? "Your resolver missed most of this session, so you've been refunded in full."
+            : "You attended less than 90% of this session, so the poster was refunded and there's no payout."}
         </p>
       )}
 
