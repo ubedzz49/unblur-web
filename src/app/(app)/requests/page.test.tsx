@@ -5,6 +5,10 @@ import { renderWithProviders } from "@/test-utils";
 import * as api from "@/lib/api";
 import { saveToken } from "@/lib/auth";
 
+vi.mock("@/components/VideoCallEmbed", () => ({
+  VideoCallEmbed: ({ joinUrl }: { joinUrl: string }) => <div data-testid="call">{joinUrl}</div>,
+}));
+
 vi.mock("next/navigation", () => ({
   usePathname: () => "/requests",
 }));
@@ -280,6 +284,28 @@ describe("RequestsPage", () => {
 
     const joinButton = await screen.findByRole("button", { name: /^join meeting$/i });
     expect(joinButton.closest("a")).toHaveAttribute("href", `/bookings/${POSTER_BOOKING.id}/payment`);
+  });
+
+  it("lets the resolver join the call right here, since the payment page is the poster's", async () => {
+    vi.spyOn(api, "getMyDoubts").mockResolvedValue([]);
+    vi.spyOn(api, "getResolutionRequests").mockResolvedValue([]);
+    vi.spyOn(api, "getMyBookings").mockImplementation((token, role) => {
+      if (role === "resolver") {
+        return Promise.resolve([
+          { ...RESOLVER_BOOKING, status: "scheduled", completedAt: null, joinUrl: "/livekit?room=r&token=t" },
+        ]);
+      }
+      return Promise.resolve([]);
+    });
+
+    renderWithProviders(<RequestsPage />);
+    fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
+
+    const joinButton = await screen.findByRole("button", { name: /^join meeting$/i });
+    expect(joinButton.closest("a")).toBeNull();
+    expect(screen.queryByRole("button", { name: /view payment/i })).not.toBeInTheDocument();
+    fireEvent.click(joinButton);
+    expect(await screen.findByTestId("call")).toHaveTextContent("/livekit?room=r&token=t");
   });
 
   it("shows a disabled 'meeting ended' state once the slot plus grace window has passed", async () => {
