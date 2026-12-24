@@ -1,5 +1,6 @@
 "use client";
 
+import { sessionsRecorded } from "@/lib/recording";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -218,7 +219,7 @@ export default function BookingPaymentPage() {
 
         {isCompleted ? (
           <>
-            {!meetingEnded && (
+            {!meetingEnded && sessionsRecorded() && (
               <Card className="mb-5 flex items-center gap-2.5 px-4.5 py-3.5 text-[12.5px] text-muted-foreground">
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-destructive" />
                 This session is recorded for quality and safety and automatically deleted 15 minutes after it ends.
