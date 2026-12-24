@@ -809,6 +809,8 @@ export interface Seminar {
   entryFeeCents: number;
   // whether a meeting room exists yet; each user's own link comes from the join-url endpoint
   hasRoom: boolean;
+  // only on the detail endpoint: whether the signed-in user is registered
+  viewerRegistered?: boolean;
   status: "scheduled" | "live" | "completed" | "cancelled";
   createdAt: string;
 }
@@ -875,6 +877,8 @@ export interface Gd {
   entryFeeCents: number;
   // whether a meeting room exists yet; each user's own link comes from the join-url endpoint
   hasRoom: boolean;
+  // only on the detail endpoint: whether the signed-in user has joined (and wasn't removed)
+  viewerJoined?: boolean;
   status: "scheduled" | "live" | "completed" | "cancelled";
   createdAt: string;
 }
