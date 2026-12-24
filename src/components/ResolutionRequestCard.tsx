@@ -173,7 +173,7 @@ export function ResolutionRequestCard({
               Accepting this offer confirms the booking and charges you now — this is not just a scheduling step. Any
               other offers on this doubt remain open, but only one booking can ever be created.
               {sessionsRecorded() &&
-                " The call is recorded and automatically deleted 15 minutes after it ends unless you file a complaint in that window."}
+                " The call is recorded and automatically deleted an hour after it ends, unless you report a problem."}
             </p>
             <div className="flex gap-2.5">
               <button

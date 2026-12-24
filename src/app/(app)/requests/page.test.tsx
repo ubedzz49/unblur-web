@@ -263,6 +263,54 @@ describe("RequestsPage", () => {
     expect(screen.getAllByRole("button", { name: /^cancel$/i })).toHaveLength(1);
   });
 
+  it("keeps Complete disabled until 90% of the session has passed, and Cancel gone once it started", async () => {
+    const started: api.Booking = {
+      ...POSTER_BOOKING,
+      slotAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
+      completableAt: new Date(Date.now() + 22 * 60 * 1000).toISOString(),
+    };
+    vi.spyOn(api, "getMyDoubts").mockResolvedValue([]);
+    vi.spyOn(api, "getResolutionRequests").mockResolvedValue([]);
+    vi.spyOn(api, "getMyBookings").mockImplementation((_token, role) => Promise.resolve(role === "poster" ? [started] : []));
+
+    renderWithProviders(<RequestsPage />);
+    fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
+
+    expect(await screen.findByRole("button", { name: /complete from/i })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /^cancel$/i })).not.toBeInTheDocument();
+  });
+
+  it("enables Complete once the 90% mark has passed", async () => {
+    const due: api.Booking = {
+      ...POSTER_BOOKING,
+      slotAt: new Date(Date.now() - 29 * 60 * 1000).toISOString(),
+      completableAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
+    };
+    vi.spyOn(api, "getMyDoubts").mockResolvedValue([]);
+    vi.spyOn(api, "getResolutionRequests").mockResolvedValue([]);
+    vi.spyOn(api, "getMyBookings").mockImplementation((_token, role) => Promise.resolve(role === "poster" ? [due] : []));
+
+    renderWithProviders(<RequestsPage />);
+    fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
+
+    expect(await screen.findByRole("button", { name: /^complete$/i })).toBeEnabled();
+  });
+
+  it("explains a missed booking to the poster", async () => {
+    vi.spyOn(api, "getMyDoubts").mockResolvedValue([]);
+    vi.spyOn(api, "getResolutionRequests").mockResolvedValue([]);
+    vi.spyOn(api, "getMyBookings").mockImplementation((_token, role) =>
+      Promise.resolve(role === "poster" ? [{ ...POSTER_BOOKING, status: "missed" as const }] : []),
+    );
+
+    renderWithProviders(<RequestsPage />);
+    fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
+
+    expect(await screen.findByText(/missed, refunded/i)).toBeInTheDocument();
+    expect(screen.getByText(/refunded in full/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /complete/i })).not.toBeInTheDocument();
+  });
+
   it("shows an empty state when there are no bookings in either role", async () => {
     vi.spyOn(api, "getMyDoubts").mockResolvedValue([]);
     vi.spyOn(api, "getResolutionRequests").mockResolvedValue([]);
