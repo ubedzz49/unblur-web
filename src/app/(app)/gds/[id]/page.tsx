@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { io, Socket } from "socket.io-client";
 import { Mic, Timer, Users, Vote } from "lucide-react";
-import { useMe } from "@/lib/queries/users";
-import { useGd, useGdJoinUrl, useGdResults, useJoinGd, useVoteInGd } from "@/lib/queries/gds";
+import { useMe, usePublicUser } from "@/lib/queries/users";
+import { useGd, useGdEligibility, useGdJoinUrl, useGdResults, useJoinGd, useVoteInGd } from "@/lib/queries/gds";
+import { formatSessionTime } from "@/lib/format-session-time";
 import { Button } from "@/components/ui/Button";
 import { UserSearchSelect } from "@/components/ui/UserSearchSelect";
 import { VideoCallEmbed } from "@/components/VideoCallEmbed";
@@ -23,6 +24,11 @@ const RULES = [
   { icon: Vote, title: "Vote at the end", desc: "Rank your top 3 speakers. Points build your score." },
 ];
 
+function SpeakerName({ userId }: { userId: string }) {
+  const user = usePublicUser(userId);
+  return <>{user.data?.name ?? user.data?.username ?? "Participant"}</>;
+}
+
 function SpeakerTile({
   label,
   status,
@@ -31,7 +37,7 @@ function SpeakerTile({
   speaking,
   muted,
 }: {
-  label: string;
+  label: React.ReactNode;
   status: string;
   spokenSeconds: number;
   limitSeconds: number;
@@ -115,6 +121,7 @@ export default function GdDetailPage() {
   const me = useMe();
   const gd = useGd(id);
   const join = useJoinGd(id);
+  const eligibility = useGdEligibility();
   const joinUrl = useGdJoinUrl(id);
   const vote = useVoteInGd(id);
   const results = useGdResults(id, gd.data?.status === "completed");
@@ -130,6 +137,11 @@ export default function GdDetailPage() {
   if (gd.isError || !gd.data) return <p className="text-sm text-destructive" style={{ padding: "32px 0" }}>Couldn&apos;t load this GD.</p>;
 
   const isOrganizer = me.data?.id === gd.data.organizerUserId;
+  const hasJoined = join.isSuccess || gd.data.viewerJoined === true;
+  // the server enforces this too; showing it up front saves a pointless click and a raw error
+  const cannotAttend = !isOrganizer && !hasJoined && eligibility.isSuccess && !eligibility.data.canAttendGD;
+  // speaking controls are for people in the discussion, not visitors browsing it
+  const inRoom = isOrganizer || hasJoined;
 
   async function handleJoin() {
     try {
@@ -181,7 +193,7 @@ export default function GdDetailPage() {
               {gd.data.status.replace("_", " ")}
             </Pill>
           </div>
-          <p className="text-sm text-muted-foreground">{new Date(gd.data.scheduledAt).toLocaleString()}</p>
+          <p className="num text-sm text-muted-foreground">{formatSessionTime(gd.data.scheduledAt)}</p>
           <p className="text-sm text-muted-foreground">{gd.data.durationMins} minutes</p>
           <p className="mb-4 text-sm text-muted-foreground">
             {gd.data.entryFeeCents === 0 ? "Free" : `₹${(gd.data.entryFeeCents / 100).toFixed(0)} entry fee`}
@@ -220,19 +232,28 @@ export default function GdDetailPage() {
           })}
         </div>
 
-        {!isOrganizer && gd.data.status === "scheduled" && (
+        {cannotAttend && gd.data.status === "scheduled" && (
+          <Card className="p-4">
+            <p className="text-sm font-semibold">You can&apos;t join this one yet</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Group discussions open up once you&apos;ve spent 50 minutes listening in sessions or seminars.
+            </p>
+          </Card>
+        )}
+
+        {!isOrganizer && !cannotAttend && gd.data.status === "scheduled" && (
           <RegisterPanel
             fee={gd.data.entryFeeCents / 100}
             cta={gd.data.entryFeeCents > 0 ? "Join and pay (sandbox)" : "Join"}
             payeeNote="Your entry fee goes directly to the organizer. Sandbox payment — no real charge."
-            status={join.isSuccess || gd.data.viewerJoined ? "joined" : join.isPending ? "paying" : "idle"}
+            status={hasJoined ? "joined" : join.isPending ? "paying" : "idle"}
             onPay={handleJoin}
             hasRoom={gd.data.hasRoom}
             onGetJoinUrl={handleGetJoinUrl}
           />
         )}
 
-        {gd.data.status !== "completed" && gd.data.status !== "cancelled" && (
+        {inRoom && gd.data.status !== "completed" && gd.data.status !== "cancelled" && (
           <div className="mt-5 rounded-[14px] border p-5" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
             <div className="mb-4 flex items-center gap-2">
               <p className="text-[13px] font-semibold uppercase tracking-wide" style={{ color: "var(--dim)" }}>Speaking</p>
@@ -258,7 +279,7 @@ export default function GdDetailPage() {
                 return (
                   <SpeakerTile
                     key={s.userId}
-                    label={isSelf ? "You" : s.userId}
+                    label={isSelf ? "You" : <SpeakerName userId={s.userId} />}
                     status={overLimit ? "Muted, over cap" : "Speaking"}
                     spokenSeconds={s.spokenSeconds}
                     limitSeconds={s.limitSeconds}
