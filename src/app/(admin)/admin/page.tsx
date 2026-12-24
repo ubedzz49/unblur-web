@@ -10,6 +10,7 @@ import { useToast } from "@/components/ui/Toast";
 import { Card, Pill } from "@/components/scoreboard/kit";
 import { PageHeader, PillTabs, ConfirmModal, Panel } from "@/components/admin/AdminKit";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { AdminUserName } from "@/components/admin/AdminUserName";
 import { ApiError, ComplaintOutcome, AdminRole } from "@/lib/api";
 import { useIsSuperadmin } from "@/lib/auth";
 import { useAuth } from "@/lib/auth-context";
@@ -493,7 +494,7 @@ function ComplaintCard({ complaintStatus }: { complaintStatus: "open" | "resolve
           </div>
           <p style={{ marginBottom: 8 }}>{c.reason}</p>
           <p className={shared.muted} style={{ marginBottom: 10, fontSize: 12 }}>
-            Filed {formatDate(c.createdAt)}
+            Filed by <AdminUserName userId={c.complainantUserId} />, {formatDate(c.createdAt)}
           </p>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <Button
@@ -1340,7 +1341,7 @@ function PayoutsSection() {
             <tbody>
               {rows.map((p) => (
                 <tr key={p.id} style={{ borderBottom: "1px solid var(--line)" }}>
-                  <td style={{ padding: 8 }} className={shared.muted}>{p.userId}</td>
+                  <td style={{ padding: 8 }}><AdminUserName userId={p.userId} /></td>
                   <td style={{ padding: 8 }}>{centsToRupees(p.amountCents)}</td>
                   <td style={{ padding: 8 }}><Pill tone={p.status === "completed" ? "success" : p.status === "failed" || p.status === "withheld" ? "danger" : "neutral"}>{p.status}</Pill></td>
                   <td style={{ padding: 8 }} className={shared.muted}>{p.holdUntil ? new Date(p.holdUntil).toLocaleString() : "—"}</td>
