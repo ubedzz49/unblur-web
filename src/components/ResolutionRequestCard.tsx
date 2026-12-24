@@ -3,6 +3,7 @@
 import { sessionsRecorded } from "@/lib/recording";
 import { useState } from "react";
 import { useToast } from "@/components/ui/Toast";
+import { useRouter } from "next/navigation";
 import { useAcceptResolutionRequest, useRejectResolutionRequest } from "@/lib/queries/resolution";
 import { ResolutionRequest, ResolutionRequestStatus } from "@/lib/api";
 
@@ -52,6 +53,7 @@ export function ResolutionRequestCard({
   bare?: boolean;
 }) {
   const { showToast } = useToast();
+  const router = useRouter();
   const acceptRequest = useAcceptResolutionRequest();
   const rejectRequest = useRejectResolutionRequest();
   const [chosenSlot, setChosenSlot] = useState(request.proposedSlots[0]);
@@ -65,10 +67,12 @@ export function ResolutionRequestCard({
     if (!chosenSlot) return;
     setBusy(true);
     try {
-      await acceptRequest.mutateAsync({ requestId: request.id, chosenSlot });
+      const booking = await acceptRequest.mutateAsync({ requestId: request.id, chosenSlot });
       showToast("Offer accepted");
       setConfirming(false);
       onDone?.();
+      // the booking isn't paid yet: the payment page is where that happens (and where the call lives)
+      router.push(`/bookings/${booking.id}/payment`);
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Couldn't accept that offer — try again.", "error");
     } finally {

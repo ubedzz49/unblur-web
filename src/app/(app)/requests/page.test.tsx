@@ -9,8 +9,10 @@ vi.mock("@/components/VideoCallEmbed", () => ({
   VideoCallEmbed: ({ joinUrl }: { joinUrl: string }) => <div data-testid="call">{joinUrl}</div>,
 }));
 
+const push = vi.fn();
 vi.mock("next/navigation", () => ({
   usePathname: () => "/requests",
+  useRouter: () => ({ push, replace: vi.fn() }),
 }));
 
 const ME: api.UserProfile = {
@@ -177,6 +179,8 @@ describe("RequestsPage", () => {
     await waitFor(() =>
       expect(acceptSpy).toHaveBeenCalledWith("test-token", INCOMING_REQUEST.id, INCOMING_REQUEST.proposedSlots[1]),
     );
+    // straight on to paying for the new booking
+    await waitFor(() => expect(push).toHaveBeenCalledWith(`/bookings/${POSTER_BOOKING.id}/payment`));
   });
 
   it("rejecting a request calls the reject endpoint for that request only", async () => {

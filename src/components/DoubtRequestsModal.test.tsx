@@ -5,6 +5,11 @@ import { renderWithProviders } from "@/test-utils";
 import * as api from "@/lib/api";
 import { saveToken } from "@/lib/auth";
 
+const push = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, replace: vi.fn() }),
+}));
+
 const REQUESTER: api.PublicUser = {
   id: "user-2",
   username: "user-two",
@@ -110,6 +115,7 @@ describe("DoubtRequestsModal", () => {
     await waitFor(() =>
       expect(acceptSpy).toHaveBeenCalledWith("test-token", PENDING_REQUEST.id, PENDING_REQUEST.proposedSlots[0]),
     );
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/bookings/booking-1/payment"));
   });
 
   it("rejects a pending request from within the modal", async () => {
