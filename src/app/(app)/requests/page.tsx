@@ -8,11 +8,12 @@ import { Button } from "@/components/ui/Button";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { cn } from "@/lib/utils";
-import { useMe } from "@/lib/queries/users";
-import { useMyDoubts } from "@/lib/queries/doubts";
+import { useMe, usePublicUser } from "@/lib/queries/users";
+import { useDoubt, useMyDoubts } from "@/lib/queries/doubts";
 import {
   useCancelBooking,
   useCompleteBooking,
+  useHasPendingRequests,
   useMyBookings,
   useResolutionRequests,
   useResolutionRequestsForDoubt,
@@ -242,6 +243,9 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
   const cancelBooking = useCancelBooking();
   const [busy, setBusy] = useState(false);
 
+  const doubt = useDoubt(booking.doubtId);
+  const counterpart = usePublicUser(role === "poster" ? booking.resolverUserId : booking.posterUserId);
+
   const canAct = booking.status === "scheduled";
   const meetingEnded = isMeetingWindowOver(booking.slotAt, booking.durationMins);
 
@@ -282,8 +286,10 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
         <span className="text-sm font-extrabold">{formatSlot(booking.slotAt)}</span>
         <Pill tone={BOOKING_STATUS_TONE[booking.status]}>{BOOKING_STATUS_LABEL[booking.status]}</Pill>
       </div>
+      {doubt.data && <p className="mb-1 text-[15px] font-semibold">{doubt.data.title}</p>}
       <p className="num mb-2.5 text-sm text-muted-foreground">
-        {booking.durationMins} min · {formatAmount(booking.amountCents)} · as {role}
+        {booking.durationMins} min · {formatAmount(booking.amountCents)} ·{" "}
+        {role === "poster" ? "resolver" : "asked by"} {counterpart.data?.name ?? "…"}
       </p>
 
       <div className="flex flex-wrap gap-2">
@@ -360,6 +366,7 @@ export default function RequestsPage() {
   const [tab, setTab] = useState<Tab>("forMyDoubts");
   const me = useMe();
   const myDoubts = useMyDoubts(me.data?.id);
+  const hasPendingRequests = useHasPendingRequests((myDoubts.data ?? []).map((d) => d.id));
   const sentRequests = useResolutionRequests({ resolverUserId: me.data?.id });
   const posterBookings = useMyBookings("poster");
   const resolverBookings = useMyBookings("resolver");
@@ -397,6 +404,12 @@ export default function RequestsPage() {
             {myDoubts.isSuccess &&
               myDoubts.data.length > 0 &&
               myDoubts.data.map((doubt) => <IncomingRequestsForDoubt key={doubt.id} doubt={doubt} />)}
+            {myDoubts.isSuccess && myDoubts.data.length > 0 && hasPendingRequests === false && (
+              <EmptyState
+                title="No offers waiting"
+                description="New offers on your doubts show up here. Offers you've accepted are under Bookings."
+              />
+            )}
           </>
         )}
 
