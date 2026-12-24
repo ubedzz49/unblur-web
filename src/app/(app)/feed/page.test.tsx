@@ -208,7 +208,34 @@ describe("FeedPage", () => {
     renderWithProviders(<FeedPage />);
 
     await screen.findByText(doubt.title);
-    expect(requestsSpy).not.toHaveBeenCalled();
+    // only the viewer's own pending offers are fetched, never per-doubt lists
+    expect(requestsSpy).not.toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ doubtId: doubt.id }));
+  });
+
+  it("shows 'Offer sent' instead of 'Offer to help' on a doubt the user already has a pending offer on", async () => {
+    vi.spyOn(api, "getMyExpertise").mockResolvedValue(MY_EXPERTISE);
+    vi.spyOn(api, "getFeed").mockResolvedValue([doubt]);
+    vi.spyOn(api, "getMyDoubts").mockResolvedValue([]);
+    const requestsSpy = vi.spyOn(api, "getResolutionRequests").mockResolvedValue([
+      {
+        id: "req-mine",
+        doubtId: doubt.id,
+        resolverUserId: ME.id,
+        durationMins: 30,
+        amountCents: 15000,
+        proposedSlots: [new Date(Date.now() + 60 * 60 * 1000).toISOString()],
+        status: "pending",
+        acceptedSlotAt: null,
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+
+    renderWithProviders(<FeedPage />);
+
+    const sent = await screen.findByRole("link", { name: /offer sent/i });
+    expect(sent).toHaveAttribute("href", "/requests");
+    expect(screen.queryByRole("link", { name: /offer to help/i })).not.toBeInTheDocument();
+    expect(requestsSpy).toHaveBeenCalledWith("test-token", { resolverUserId: ME.id, status: "pending" });
   });
 
   it("shows a clickable requests badge on a My-doubts card with offers, opening a modal with requester details", async () => {
