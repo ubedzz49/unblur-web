@@ -3,6 +3,7 @@ import { screen, fireEvent, waitFor } from "@testing-library/react";
 import FeedPage from "./page";
 import { renderWithProviders } from "@/test-utils";
 import * as api from "@/lib/api";
+import { FEED_REFRESH_MS } from "@/lib/queries/doubts";
 import { saveToken } from "@/lib/auth";
 
 vi.mock("next/navigation", () => ({
@@ -120,6 +121,24 @@ describe("FeedPage", () => {
     expect(await screen.findByText(relatedDoubt.title)).toBeInTheDocument();
     // no standalone "Related" badge/label should render as its own element
     expect(screen.queryByText(/^related$/i)).not.toBeInTheDocument();
+  });
+
+  it("picks up a newly matched doubt without a reload", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      vi.spyOn(api, "getMyExpertise").mockResolvedValue(MY_EXPERTISE);
+      const later = { ...doubt, id: "doubt-new", title: "A brand new doubt" };
+      vi.spyOn(api, "getFeed").mockResolvedValueOnce([doubt]).mockResolvedValue([later, doubt]);
+
+      renderWithProviders(<FeedPage />);
+      await screen.findByText(doubt.title);
+      expect(screen.queryByText(later.title)).not.toBeInTheDocument();
+
+      await vi.advanceTimersByTimeAsync(FEED_REFRESH_MS + 100);
+      expect(await screen.findByText(later.title)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("excludes the current user's own doubts from the Feed tab", async () => {
