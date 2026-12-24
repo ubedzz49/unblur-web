@@ -95,10 +95,10 @@ function SentRequestRow({ request }: { request: ResolutionRequest }) {
   );
 }
 
-// poster rates 1-5 stars after a session completes. the API has no "already rated" flag on the
-// booking, so we just show the form whenever the booking is completed and handle a 409 (duplicate
-// rate attempt) as its own case rather than trying to guess client-side whether it's been rated.
-function RatingPrompt({ bookingId }: { bookingId: string }) {
+// poster rates 1-5 stars after a session completes. the booking carries the poster's existing
+// rating (viewerRating), so a rated session shows that instead of the form; a 409 (rated from
+// another tab since the list loaded) is still handled as its own case.
+function RatingPrompt({ bookingId, existingRating }: { bookingId: string; existingRating?: number | null }) {
   const { showToast } = useToast();
   const submitRating = useSubmitRating();
   const [rating, setRating] = useState(0);
@@ -121,6 +121,9 @@ function RatingPrompt({ bookingId }: { bookingId: string }) {
     }
   }
 
+  if (existingRating) {
+    return <p className="mt-2.5 text-sm font-bold">You rated this session {existingRating}★</p>;
+  }
   if (outcome === "rated") {
     return <p className="mt-2.5 font-bold">You rated this session {rating}★</p>;
   }
@@ -368,7 +371,7 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
 
       {booking.status === "completed" && role === "poster" && (
         <>
-          <RatingPrompt bookingId={booking.id} />
+          <RatingPrompt bookingId={booking.id} existingRating={booking.viewerRating} />
           <ComplaintPrompt bookingId={booking.id} />
         </>
       )}
