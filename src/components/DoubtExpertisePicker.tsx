@@ -170,7 +170,7 @@ export function DoubtExpertisePicker({ title, description, value, onChange }: Do
         </Button>
         {!titleEligibleForSuggestions && (
           <p className={styles.empty} style={{ marginTop: 4 }}>
-            Add a bit more to the title first so there&apos;s something to match against.
+            Write a few words in the title and we&apos;ll suggest the right subject.
           </p>
         )}
         {suggestError && titleEligibleForSuggestions && (
@@ -200,7 +200,7 @@ export function DoubtExpertisePicker({ title, description, value, onChange }: Do
         <input
           className={styles.searchInput}
           type="text"
-          placeholder="Search subjects, exams, or skills (e.g. Mathematics, CAT, Excel)"
+          placeholder="Search subjects, exams or skills"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => {

@@ -9,6 +9,7 @@ import { usePublicUser } from "@/lib/queries/users";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { Card, PageHeading, Pill } from "@/components/scoreboard/kit";
 import type { Seminar } from "@/lib/api";
+import { intlLocale } from "@/lib/i18n/intl-locale";
 
 function formatFee(cents: number): string {
   return cents === 0 ? "Free to join" : `₹${(cents / 100).toFixed(0)} entry`;
@@ -121,12 +122,12 @@ export default function SeminarsPage() {
             <Link key={seminar.id} href={`/seminars/${seminar.id}`}>
               <Card interactive className="p-5.5">
                 <Pill tone="gold" className="mb-3">
-                  {new Date(seminar.scheduledAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                  {new Date(seminar.scheduledAt).toLocaleDateString(intlLocale(), { month: "short", day: "numeric" })}
                 </Pill>
-                <h3 className="mb-2 text-[17px] font-semibold">{seminar.title}</h3>
+                <h3 className="mb-2 text-[17px] font-semibold" translate="no">{seminar.title}</h3>
                 <HostRow hostUserId={seminar.hostUserId} />
                 {seminar.description && (
-                  <p className="mb-4 text-[13.5px] text-muted-foreground">{seminar.description}</p>
+                  <p className="mb-4 text-[13.5px] text-muted-foreground" translate="no">{seminar.description}</p>
                 )}
                 <div className="flex items-center justify-between border-t border-border pt-3.5">
                   <span className={seminar.entryFeeCents === 0 ? "text-[13.5px] font-semibold text-muted-foreground" : "text-[13.5px] font-semibold text-[color:var(--green)]"}>

@@ -25,7 +25,7 @@ const hi: Dictionary = {
   "home.seeAll": "सभी देखें",
   "home.yourScore": "आपका स्कोर",
   "home.recentActivity": "हाल की गतिविधि",
-  "home.recentActivityDesc": "आपकी फ़ीड से सवाल और ऑफ़र",
+  "home.recentActivityDesc": "आपके ताज़ा अपडेट",
   "home.noActivity": "अभी तक कुछ नहीं — आपकी गतिविधि यहाँ दिखेगी।",
   "home.upcoming": "आगामी",
   "home.upcomingDesc": "बुकिंग और सेमिनार",

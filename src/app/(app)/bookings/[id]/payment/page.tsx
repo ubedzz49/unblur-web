@@ -13,13 +13,15 @@ import { isMeetingWindowOver } from "@/lib/meeting-window";
 import { Button, type ButtonStatus } from "@/components/ui/Button";
 import { Card, EmptyState, Pill, SectionLabel } from "@/components/scoreboard/kit";
 import { VideoCallEmbed } from "@/components/VideoCallEmbed";
+import { intlLocale } from "@/lib/i18n/intl-locale";
+import { paymentStatusLabel } from "@/lib/event-status";
 
 function formatAmount(amountCents: number): string {
   return `₹${(amountCents / 100).toFixed(0)}`;
 }
 
 function formatSlot(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString(intlLocale(), {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -214,7 +216,7 @@ export default function BookingPaymentPage() {
           <DetailRow label="Duration">{booking.data.durationMins} minutes</DetailRow>
           <DetailRow label="Amount">{formatAmount(payment.data.amountCents)}</DetailRow>
           <DetailRow label="Starts">{formatSlot(booking.data.slotAt)}</DetailRow>
-          <DetailRow label="Payment status">{payment.data.status}</DetailRow>
+          <DetailRow label="Payment status">{paymentStatusLabel(payment.data.status)}</DetailRow>
         </Card>
 
         {isCompleted ? (

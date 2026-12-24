@@ -5,6 +5,7 @@ import { useGdEligibility, useGds } from "@/lib/queries/gds";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { Card, PageHeading, Pill } from "@/components/scoreboard/kit";
 import type { Gd } from "@/lib/api";
+import { intlLocale } from "@/lib/i18n/intl-locale";
 
 function formatFee(cents: number): string {
   return cents === 0 ? "Free to join" : `₹${(cents / 100).toFixed(0)} entry`;
@@ -55,9 +56,9 @@ export default function GdsPage() {
             <Link key={gd.id} href={`/gds/${gd.id}`}>
               <Card interactive className="p-5.5">
                 <Pill tone={gd.status === "live" ? "live" : "gold"} className="mb-3">
-                  {gd.status === "live" ? "Live now" : new Date(gd.scheduledAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+                  {gd.status === "live" ? "Live now" : new Date(gd.scheduledAt).toLocaleDateString(intlLocale(), { month: "short", day: "numeric" })}
                 </Pill>
-                <h3 className="mb-2.5 text-[17px] font-semibold">{gd.topic}</h3>
+                <h3 className="mb-2.5 text-[17px] font-semibold" translate="no">{gd.topic}</h3>
                 <div className="mb-4 flex flex-wrap gap-3.5 text-xs text-muted-foreground">
                   <span>{gd.durationMins} min</span>
                   <span>{speakingCapMins(gd.durationMins)} min speaking cap each</span>

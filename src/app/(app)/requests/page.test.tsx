@@ -228,7 +228,7 @@ describe("RequestsPage", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
 
-    expect(await screen.findByText(/resolver Ravi Kumar/i)).toBeInTheDocument();
+    expect(await screen.findByText(/with Ravi Kumar/i)).toBeInTheDocument();
     expect(screen.getByText(/asked by Ravi Kumar/i)).toBeInTheDocument();
     expect(screen.getByText(/^Scheduled$/i)).toBeInTheDocument();
     expect(screen.getByText(/^Completed$/i)).toBeInTheDocument();
@@ -256,7 +256,7 @@ describe("RequestsPage", () => {
     renderWithProviders(<RequestsPage />);
 
     fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
-    await screen.findByText(/resolver Ravi Kumar/i);
+    await screen.findByText(/with Ravi Kumar/i);
 
     // one scheduled booking -> exactly one complete/cancel pair, not one per booking
     expect(screen.getAllByRole("button", { name: /^complete$/i })).toHaveLength(1);
@@ -395,7 +395,7 @@ describe("RequestsPage", () => {
     renderWithProviders(<RequestsPage />);
     fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
 
-    await screen.findByText(/resolver Ravi Kumar/i);
+    await screen.findByText(/with Ravi Kumar/i);
     expect(screen.queryByRole("link", { name: /join meeting/i })).not.toBeInTheDocument();
     const pendingButton = screen.getByRole("button", { name: /join meeting \(pending\)/i });
     expect(pendingButton).toBeDisabled();
@@ -412,7 +412,7 @@ describe("RequestsPage", () => {
     renderWithProviders(<RequestsPage />);
     fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
 
-    await screen.findByText(/resolver Ravi Kumar/i);
+    await screen.findByText(/with Ravi Kumar/i);
     // only one rating prompt -- the poster row, not the resolver row
     expect(screen.getAllByText(/rate this session/i)).toHaveLength(1);
   });

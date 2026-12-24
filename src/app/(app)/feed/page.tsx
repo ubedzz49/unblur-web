@@ -90,9 +90,9 @@ function DoubtCard({
         <span className="shrink-0 text-xs" style={{ color: "var(--dim)" }}>{relativeTime(doubt.createdAt)}</span>
       </div>
 
-      <h3 className="mb-1.5 text-[16px] font-semibold">{doubt.title}</h3>
+      <h3 className="mb-1.5 text-[16px] font-semibold" translate="no">{doubt.title}</h3>
       {doubt.description && (
-        <p className="mb-3.5 line-clamp-2 text-[13.5px]" style={{ color: "var(--dim)" }}>{doubt.description}</p>
+        <p className="mb-3.5 line-clamp-2 text-[13.5px]" style={{ color: "var(--dim)" }} translate="no">{doubt.description}</p>
       )}
 
       <div className="flex items-center justify-between border-t pt-3" style={{ borderColor: "var(--line)" }}>
@@ -108,7 +108,7 @@ function DoubtCard({
               }}
             >
               <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--green)" }} />
-              {requestCount} {requestCount === 1 ? "offer" : "offers"} so far
+              {requestCount === 1 ? "1 offer so far" : `${requestCount} offers so far`}
             </button>
           ) : (
             <span className="text-[12.5px]" style={{ color: "var(--dim)" }}>Nothing yet</span>

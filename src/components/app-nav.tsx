@@ -50,7 +50,7 @@ function LanguageQuickPicker() {
       </button>
       {open && (
         <div
-          className="absolute right-0 top-full z-50 mt-2 max-h-72 w-48 overflow-y-auto rounded-xl border p-1.5"
+          className="absolute end-0 top-full z-50 mt-2 max-h-72 w-48 overflow-y-auto rounded-xl border p-1.5"
           style={{ borderColor: "var(--line)", background: "var(--surface-2)" }}
         >
           {LOCALES.map((locale) => (
@@ -105,7 +105,7 @@ export function UserMenu() {
       </button>
       {open && (
         <div
-          className="absolute right-0 top-full z-50 mt-2 w-52 rounded-xl border p-1.5"
+          className="absolute end-0 top-full z-50 mt-2 w-52 rounded-xl border p-1.5"
           style={{ borderColor: "var(--line)", background: "var(--surface-2)" }}
         >
           <Link
@@ -196,7 +196,7 @@ export function TopNav() {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/50" onClick={() => setMobileOpen(false)} />
-          <div className="absolute right-0 top-0 flex h-full w-72 flex-col gap-1 border-l p-5" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
+          <div className="absolute end-0 top-0 flex h-full w-72 flex-col gap-1 border-s p-5" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
             <div className="mb-4 flex items-center justify-between">
               <span className="text-sm font-bold">Menu</span>
               <button type="button" onClick={() => setMobileOpen(false)} aria-label="Close" style={{ color: "var(--dim)" }}>

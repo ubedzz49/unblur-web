@@ -25,7 +25,7 @@ const ar: Dictionary = {
   "home.seeAll": "عرض الكل",
   "home.yourScore": "درجتك",
   "home.recentActivity": "النشاط الأخير",
-  "home.recentActivityDesc": "الأسئلة والعروض من موجزك",
+  "home.recentActivityDesc": "آخر تحديثاتك",
   "home.noActivity": "لا يوجد شيء بعد — سيظهر نشاطك هنا.",
   "home.upcoming": "القادم",
   "home.upcomingDesc": "الحجوزات والندوات",
