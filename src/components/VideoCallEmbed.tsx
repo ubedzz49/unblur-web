@@ -3,6 +3,23 @@
 import { useEffect, useRef, useState } from "react";
 import DailyIframe, { DailyCall } from "@daily-co/daily-js";
 import styles from "./VideoCallEmbed.module.css";
+import { LiveKitCall } from "./LiveKitCall";
+
+// A LiveKit join link is the server's public URL (absolute, or a same-origin path like /livekit)
+// with provider=livekit, the room and a signed token. Returns the websocket URL LiveKit's client
+// connects to, plus the token, or null for any other kind of link.
+export function parseLiveKitJoinUrl(joinUrl: string, origin: string): { serverUrl: string; token: string } | null {
+  let url: URL;
+  try {
+    url = new URL(joinUrl, origin);
+  } catch {
+    return null;
+  }
+  const token = url.searchParams.get("token");
+  if (url.searchParams.get("provider") !== "livekit" || !token) return null;
+  const protocol = url.protocol === "https:" || url.protocol === "wss:" ? "wss:" : "ws:";
+  return { serverUrl: `${protocol}//${url.host}${url.pathname.replace(/\/+$/, "")}`, token };
+}
 
 interface VideoCallEmbedProps {
   joinUrl: string;
@@ -19,6 +36,13 @@ interface VideoCallEmbedProps {
 // renders whichever one it's given. GD's own speaking-queue UI (Socket.IO, separate from this)
 // sits alongside this, not inside it -- Daily only owns the audio/video here.
 export function VideoCallEmbed({ joinUrl, onLeave }: VideoCallEmbedProps) {
+  // meeting-service tags LiveKit join links with provider=livekit; anything else is a Daily room
+  const liveKit = parseLiveKitJoinUrl(joinUrl, typeof window === "undefined" ? "http://localhost" : window.location.origin);
+  if (liveKit) return <LiveKitCall serverUrl={liveKit.serverUrl} token={liveKit.token} onLeave={onLeave} />;
+  return <DailyCallEmbed joinUrl={joinUrl} onLeave={onLeave} />;
+}
+
+function DailyCallEmbed({ joinUrl, onLeave }: VideoCallEmbedProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const callRef = useRef<DailyCall | null>(null);
   const [error, setError] = useState<string | null>(null);
