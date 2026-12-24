@@ -10,7 +10,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <TopNav />
-      <div className="mx-auto w-full flex-1" style={{ maxWidth: "var(--content-max-width)" }}>
+      <div className="mx-auto w-full flex-1 px-4 sm:px-6" style={{ maxWidth: "var(--content-max-width)" }}>
         {children}
       </div>
     </div>
