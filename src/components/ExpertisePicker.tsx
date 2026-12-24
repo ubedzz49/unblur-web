@@ -26,6 +26,8 @@ export function ExpertisePicker() {
   const [focused, setFocused] = useState(false);
   const [addingCustom, setAddingCustom] = useState(false);
   const blurTimeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // picking a result moves focus to that button; put it back so the next subject can be typed straight away
+  const searchInput = useRef<HTMLInputElement>(null);
 
   const alreadyAddedLevelIds = useMemo(
     () => new Set((mine.data ?? []).map((e) => e.expertiseLevelId)),
@@ -46,6 +48,7 @@ export function ExpertisePicker() {
       await addExpertise.mutateAsync({ expertiseTypeId: option.typeId, expertiseLevelId: option.levelId });
       showToast(`Added ${formatExpertiseLabel(option.typeName, option.levelName)}`);
       setQuery("");
+      searchInput.current?.focus();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Couldn't add that — try again.", "error");
     }
@@ -65,6 +68,7 @@ export function ExpertisePicker() {
       });
       showToast(`Added ${formatExpertiseLabel(created.typeName, created.levelName)}`);
       setQuery("");
+      searchInput.current?.focus();
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Couldn't add that — try again.", "error");
     } finally {
@@ -115,6 +119,7 @@ export function ExpertisePicker() {
 
       <div className={styles.searchWrap}>
         <input
+          ref={searchInput}
           className={styles.searchInput}
           type="text"
           placeholder="Search subjects, exams, or skills (e.g. Mathematics, CAT, Excel)"

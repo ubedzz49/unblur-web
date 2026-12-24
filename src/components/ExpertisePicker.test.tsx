@@ -74,6 +74,30 @@ describe("ExpertisePicker", () => {
     );
   });
 
+  it("puts focus back in the search box after a pick so the next one can be typed", async () => {
+    vi.spyOn(api, "getMyExpertise").mockResolvedValue([]);
+    vi.spyOn(api, "addMyExpertise").mockResolvedValue({
+      id: "entry-1",
+      expertiseTypeId: "type-cat",
+      expertiseTypeName: "CAT",
+      expertiseLevelId: "level-quant",
+      expertiseLevelName: "Quant",
+    });
+
+    renderWithProviders(<ExpertisePicker />);
+    await screen.findByText(/no expertise added yet/i);
+
+    const search = screen.getByLabelText(/search expertise/i);
+    fireEvent.focus(search);
+    fireEvent.change(search, { target: { value: "cat" } });
+    const result = await screen.findByTestId("expertise-result");
+    result.focus();
+    fireEvent.click(result);
+
+    await waitFor(() => expect(search).toHaveFocus());
+    expect(search).toHaveValue("");
+  });
+
   it("does not show an already-added level in search results", async () => {
     vi.spyOn(api, "getMyExpertise").mockResolvedValue([
       {
