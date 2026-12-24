@@ -5,14 +5,14 @@ import { useParams } from "next/navigation";
 import { io, Socket } from "socket.io-client";
 import { Mic, Timer, Users, Vote } from "lucide-react";
 import { useMe, usePublicUser } from "@/lib/queries/users";
-import { useGd, useGdEligibility, useGdJoinUrl, useGdResults, useJoinGd, useVoteInGd } from "@/lib/queries/gds";
+import { useGd, useGdEligibility, useGdJoinUrl, useGdParticipants, useGdResults, useJoinGd, useVoteInGd } from "@/lib/queries/gds";
 import { formatSessionTime } from "@/lib/format-session-time";
 import { liveSpokenSeconds, type GdSpeakingState } from "@/lib/gd-live";
 import { Button } from "@/components/ui/Button";
-import { UserSearchSelect } from "@/components/ui/UserSearchSelect";
 import { VideoCallEmbed } from "@/components/VideoCallEmbed";
 import { Card, Pill, LiveDot } from "@/components/scoreboard/kit";
 import { PageTransition } from "@/components/ui/PageTransition";
+import { GdBallot } from "@/components/GdBallot";
 import { useToast } from "@/components/ui/Toast";
 import { RegisterPanel } from "@/components/scoreboard/register-panel";
 import { confirmPayment } from "@/lib/api";
@@ -154,14 +154,12 @@ export default function GdDetailPage() {
   const joinUrl = useGdJoinUrl(id);
   const vote = useVoteInGd(id);
   const results = useGdResults(id, gd.data?.status === "completed");
+  const isMember = !!gd.data && (me.data?.id === gd.data.organizerUserId || gd.data.viewerJoined === true || join.isSuccess);
+  const members = useGdParticipants(id, gd.data?.status === "completed" && isMember);
   const liveRoomOpen =
     !!gd.data && (me.data?.id === gd.data.organizerUserId || join.isSuccess || gd.data.viewerJoined === true);
   const { speaking, isMuted, socket, clockOffsetMs, nowMs } = useGdLiveRoom(id, token, liveRoomOpen);
 
-  type PickedUser = { id: string; username: string; name: string | null };
-  const [first, setFirst] = useState<PickedUser | null>(null);
-  const [second, setSecond] = useState<PickedUser | null>(null);
-  const [third, setThird] = useState<PickedUser | null>(null);
   const [activeJoinUrl, setActiveJoinUrl] = useState<string | null>(null);
 
   if (gd.isLoading) return <p className="text-sm text-muted-foreground" style={{ padding: "32px 0" }}>Loading…</p>;
@@ -199,14 +197,9 @@ export default function GdDetailPage() {
     }
   }
 
-  async function handleVote(e: React.FormEvent) {
-    e.preventDefault();
-    if (!first || !second || !third) {
-      toast.showToast("Pick all three speakers", "error");
-      return;
-    }
+  async function handleVote(ranked: string[]) {
     try {
-      await vote.mutateAsync({ firstUserId: first.id, secondUserId: second.id, thirdUserId: third.id });
+      await vote.mutateAsync(ranked);
       toast.showToast("Vote submitted", "success");
     } catch (err) {
       toast.showToast(err instanceof Error ? err.message : "Couldn't submit vote", "error");
@@ -230,7 +223,7 @@ export default function GdDetailPage() {
             {gd.data.entryFeeCents === 0 ? "Free" : `₹${(gd.data.entryFeeCents / 100).toFixed(0)} entry fee`}
           </p>
 
-          {isOrganizer && gd.data.status !== "cancelled" && (
+          {isOrganizer && (gd.data.status === "scheduled" || gd.data.status === "live") && (
             <div className="flex flex-wrap gap-3">
               <Button
                 variant="secondary"
@@ -272,7 +265,15 @@ export default function GdDetailPage() {
           </Card>
         )}
 
-        {!isOrganizer && !cannotAttend && gd.data.status === "scheduled" && (
+        {!isOrganizer && !hasJoined && gd.data.status === "live" && (
+          <Card className="p-4">
+            <p className="text-sm font-semibold">This discussion has already started</p>
+            <p className="mt-1 text-sm text-muted-foreground">Joining closes at the start time. Look out for the next one.</p>
+          </Card>
+        )}
+
+        {/* joined people keep this while the GD is live: it holds their "Join meeting" button */}
+        {!isOrganizer && !cannotAttend && (gd.data.status === "scheduled" || (gd.data.status === "live" && hasJoined)) && (
           <RegisterPanel
             fee={gd.data.entryFeeCents / 100}
             cta={gd.data.entryFeeCents > 0 ? "Join and pay (sandbox)" : "Join"}
@@ -354,27 +355,33 @@ export default function GdDetailPage() {
 
         {gd.data.status === "completed" && (
           <Card className="mt-4 p-5">
-            <p className="mb-2 font-bold">Vote for the best 3 speakers</p>
-            <form onSubmit={handleVote} className="flex flex-col gap-3">
-              <UserSearchSelect label="1st place" value={first} onChange={setFirst} excludeUserId={me.data?.id} />
-              <UserSearchSelect label="2nd place" value={second} onChange={setSecond} excludeUserId={me.data?.id} />
-              <UserSearchSelect label="3rd place" value={third} onChange={setThird} excludeUserId={me.data?.id} />
-              <Button type="submit" status={vote.isPending ? "loading" : "idle"} loadingLabel="Submitting…">
-                Submit vote
-              </Button>
-            </form>
+            <p className="mb-3 font-bold">Vote for the best speakers</p>
+            {!inRoom && <p className="text-sm text-muted-foreground">Voting is for the people who took part.</p>}
+            {inRoom && members.data?.viewerVoted && (
+              <p className="text-sm text-muted-foreground">Thanks, your vote is in. Points are added when voting closes.</p>
+            )}
+            {inRoom && members.data && !members.data.viewerVoted && (
+              <GdBallot
+                candidates={[members.data.organizerUserId, ...members.data.participants.map((p) => p.userId)].filter(
+                  (userId) => userId !== me.data?.id,
+                )}
+                renderName={(userId) => <SpeakerName userId={userId} />}
+                submitting={vote.isPending}
+                onSubmit={handleVote}
+              />
+            )}
 
             {results.data && results.data.results.length > 0 && (
-              <div className="mt-4">
-                <p className="mb-2 font-semibold">Current results</p>
+              <div className="mt-5">
+                <p className="mb-2 font-semibold">Results so far</p>
                 <div className="flex flex-col gap-2">
                   {results.data.results.map((r, i) => (
                     <div key={r.userId} className="flex items-center justify-between">
                       <span className="font-bold">
                         {i === 0 ? <Pill tone="gold">#1</Pill> : <span className="text-sm text-muted-foreground">#{i + 1}</span>}{" "}
-                        {r.userId === me.data?.id ? "You" : r.userId}
+                        {r.userId === me.data?.id ? "You" : <span translate="no"><SpeakerName userId={r.userId} /></span>}
                       </span>
-                      <span className="num font-semibold">{r.points.toFixed(1)} pts</span>
+                      <span className="num font-semibold">{`${r.points.toFixed(1)} pts`}</span>
                     </div>
                   ))}
                 </div>
