@@ -3,6 +3,7 @@ import { CreateDoubtInput, createDoubt, getDoubt, getFeed, getMyDoubts } from "@
 import { useAuth } from "@/lib/auth-context";
 
 const FEED_KEY = ["feed"];
+export const FEED_REFRESH_MS = 20_000;
 const MY_DOUBTS_KEY = ["my-doubts"];
 const DOUBT_KEY = ["doubt"];
 
@@ -12,6 +13,9 @@ export function useFeed(expertiseLevelIds: string[]) {
     queryKey: [...FEED_KEY, ...expertiseLevelIds.slice().sort()],
     queryFn: () => getFeed(token!, expertiseLevelIds),
     enabled: token !== null && expertiseLevelIds.length > 0,
+    // resolvers sit on the feed waiting for work, and a new doubt is matched a few seconds after
+    // it is posted, so poll rather than wait for a reload or a window refocus
+    refetchInterval: FEED_REFRESH_MS,
   });
 }
 
