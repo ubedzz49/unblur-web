@@ -28,6 +28,8 @@ import { useNow } from "@/lib/use-now";
 import { useComplaint, useFileComplaint } from "@/lib/queries/complaints";
 import { useMyAiNotes } from "@/lib/queries/ai-notes";
 import { VideoCallEmbed } from "@/components/VideoCallEmbed";
+import { intlLocale } from "@/lib/i18n/intl-locale";
+import { humanStatus } from "@/lib/event-status";
 
 type Tab = "forMyDoubts" | "sentByMe" | "bookings";
 
@@ -56,11 +58,11 @@ function formatAmount(amountCents: number): string {
 }
 
 function formatTime(date: Date): string {
-  return date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  return date.toLocaleTimeString(intlLocale(), { hour: "numeric", minute: "2-digit" });
 }
 
 function formatSlot(iso: string): string {
-  return new Date(iso).toLocaleString(undefined, {
+  return new Date(iso).toLocaleString(intlLocale(), {
     weekday: "short",
     month: "short",
     day: "numeric",
@@ -80,7 +82,7 @@ function IncomingRequestsForDoubt({ doubt }: { doubt: Doubt }) {
     <>
       {pending.map((request) => (
         <Card key={request.id} className="mb-3 p-4">
-          <h3 className="mb-3 text-[15px] font-extrabold">{doubt.title}</h3>
+          <h3 className="mb-3 text-[15px] font-extrabold" translate="no">{doubt.title}</h3>
           <RequesterRow request={request} />
         </Card>
       ))}
@@ -95,7 +97,7 @@ function SentRequestRow({ request }: { request: ResolutionRequest }) {
         <span className="num text-sm font-extrabold">
           {request.durationMins} min · {formatAmount(request.amountCents)}
         </span>
-        <Pill tone={REQUEST_STATUS_TONE[request.status]}>{request.status}</Pill>
+        <Pill tone={REQUEST_STATUS_TONE[request.status]}>{humanStatus(request.status)}</Pill>
       </div>
       <p className="text-sm text-muted-foreground">Sent {relativeTime(request.createdAt)}</p>
     </Card>
@@ -305,10 +307,10 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
         <span className="text-sm font-extrabold">{formatSlot(booking.slotAt)}</span>
         <Pill tone={BOOKING_STATUS_TONE[booking.status]}>{BOOKING_STATUS_LABEL[booking.status]}</Pill>
       </div>
-      {doubt.data && <p className="mb-1 text-[15px] font-semibold">{doubt.data.title}</p>}
+      {doubt.data && <p className="mb-1 text-[15px] font-semibold" translate="no">{doubt.data.title}</p>}
       <p className="num mb-2.5 text-sm text-muted-foreground">
         {booking.durationMins} min · {formatAmount(booking.amountCents)} ·{" "}
-        {role === "poster" ? "resolver" : "asked by"} {counterpart.data?.name ?? "…"}
+        {role === "poster" ? `with ${counterpart.data?.name ?? "…"}` : `asked by ${counterpart.data?.name ?? "…"}`}
       </p>
 
       <div className="flex flex-wrap gap-2">

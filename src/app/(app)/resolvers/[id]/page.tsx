@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { usePublicUser } from "@/lib/queries/users";
 import { useSeminars } from "@/lib/queries/seminars";
 import { Card, ListRow, Pill, SectionLabel, StatStrip } from "@/components/scoreboard/kit";
+import { intlLocale } from "@/lib/i18n/intl-locale";
 
 function formatFee(cents: number): string {
   return cents === 0 ? "Free" : `₹${(cents / 100).toFixed(0)} entry`;
@@ -57,7 +58,7 @@ export default function ResolverProfilePage() {
             <h1 className="mb-1.5 text-fluid-title">
               {data.name ?? "Unblur resolver"}
             </h1>
-            {data.bio && <p className="max-w-[440px] text-[14.5px] text-muted-foreground">{data.bio}</p>}
+            {data.bio && <p className="max-w-[440px] text-[14.5px] text-muted-foreground" translate="no">{data.bio}</p>}
           </div>
         </div>
 
@@ -66,7 +67,7 @@ export default function ResolverProfilePage() {
           stats={[
             { value: formatAvgRating(data.stats), label: "average rating" },
             { value: data.stats.minutesResolved, label: "minutes resolved" },
-            { value: data.stats.eligibility.canHostSeminar ? "Yes" : "No", label: "seminar eligible" },
+            { value: data.stats.ratingCount, label: "sessions rated" },
             { value: data.stats.gdPoints, label: "GD score" },
           ]}
         />
@@ -94,7 +95,7 @@ export default function ResolverProfilePage() {
                   key={seminar.id}
                   href={`/seminars/${seminar.id}`}
                   title={seminar.title}
-                  meta={`${new Date(seminar.scheduledAt).toLocaleString()} · ${formatFee(seminar.entryFeeCents)}`}
+                  meta={`${new Date(seminar.scheduledAt).toLocaleString(intlLocale())} · ${formatFee(seminar.entryFeeCents)}`}
                   trailing={
                     <span className="rounded-lg px-4 py-2 text-[12.5px] font-semibold" style={{ background: "var(--violet)", color: "var(--ink-strong)" }}>
                       Register

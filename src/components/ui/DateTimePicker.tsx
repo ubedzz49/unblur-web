@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import styles from "./DateTimePicker.module.css";
+import { intlLocale } from "@/lib/i18n/intl-locale";
 
 const WEEKDAYS = ["S", "M", "T", "W", "T", "F", "S"];
 // every minute, not just quarter-hours -- a quick "N minutes from now" pick rarely lands on
@@ -51,7 +52,7 @@ export function DateTimePicker({ label, value, onChange, error }: DateTimePicker
   const minute = selectedDate ? selectedDate.getMinutes() : 0;
 
   const grid = useMemo(() => buildMonthGrid(viewYear, viewMonth), [viewYear, viewMonth]);
-  const monthLabel = new Date(viewYear, viewMonth, 1).toLocaleDateString(undefined, {
+  const monthLabel = new Date(viewYear, viewMonth, 1).toLocaleDateString(intlLocale(), {
     month: "long",
     year: "numeric",
   });
@@ -133,7 +134,7 @@ export function DateTimePicker({ label, value, onChange, error }: DateTimePicker
                 data-selected={isSelected}
                 data-today={isToday}
                 data-testid="dtp-day"
-                aria-label={day.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}
+                aria-label={day.toLocaleDateString(intlLocale(), { weekday: "long", month: "long", day: "numeric" })}
                 aria-pressed={isSelected}
                 onClick={() => selectDay(day)}
               >

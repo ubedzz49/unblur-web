@@ -26,7 +26,7 @@ const en = {
   "home.seeAll": "See all",
   "home.yourScore": "Your score",
   "home.recentActivity": "Recent activity",
-  "home.recentActivityDesc": "Doubts and offers from your feed",
+  "home.recentActivityDesc": "Your latest updates",
   "home.noActivity": "Nothing yet — your activity will show up here.",
   "home.upcoming": "Upcoming",
   "home.upcomingDesc": "Bookings and seminars",

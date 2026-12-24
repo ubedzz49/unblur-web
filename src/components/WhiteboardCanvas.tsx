@@ -7,7 +7,22 @@ import type { RemoteExcalidrawElement } from "@excalidraw/excalidraw/data/reconc
 import { useRoomContext } from "@livekit/components-react";
 import "@excalidraw/excalidraw/index.css";
 import { THEMES, isThemeId } from "@/lib/looks";
+import { useTranslation } from "@/lib/i18n/context";
 import { VersionTracker, WHITEBOARD_TOPIC, decodeMessage, encodeMessage } from "@/lib/whiteboard-sync";
+
+// Excalidraw translates its own tools; these are its codes for the app's languages.
+const BOARD_LANGUAGES: Record<string, string> = {
+  en: "en",
+  hi: "hi-IN",
+  es: "es-ES",
+  pt: "pt-BR",
+  fr: "fr-FR",
+  de: "de-DE",
+  ja: "ja-JP",
+  zh: "zh-CN",
+  ar: "ar-SA",
+  id: "id-ID",
+};
 
 // How often local edits go out at most: fast enough to feel live, slow enough that a freehand
 // stroke doesn't send a packet per mouse move.
@@ -21,6 +36,7 @@ export default function WhiteboardCanvas() {
   const tracker = useRef(new VersionTracker());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const theme = useBoardTheme();
+  const { localeCode } = useTranslation();
 
   const send = useCallback(
     (text: string) => {
@@ -83,6 +99,7 @@ export default function WhiteboardCanvas() {
       excalidrawAPI={setApi}
       onChange={onChange}
       theme={theme}
+      langCode={BOARD_LANGUAGES[localeCode] ?? "en"}
       UIOptions={{
         tools: { image: false },
         canvasActions: { loadScene: false, saveToActiveFile: false, export: false, toggleTheme: false },

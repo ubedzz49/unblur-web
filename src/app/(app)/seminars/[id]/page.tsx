@@ -13,6 +13,7 @@ import { RegisterPanel } from "@/components/scoreboard/register-panel";
 import { VideoCallEmbed } from "@/components/VideoCallEmbed";
 import { confirmPayment } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { eventStatusLabel } from "@/lib/event-status";
 
 // mirrors the tone mapping on the seminars list / GD detail pages so status reads
 // consistently everywhere it shows up
@@ -73,14 +74,14 @@ export default function SeminarDetailPage() {
         <div>
           <Pill tone={toneForStatus(seminar.data.status)}>
             {seminar.data.status === "live" && <LiveDot />}
-            {seminar.data.status}
+            {eventStatusLabel(seminar.data.status)}
           </Pill>
-          <h1 className="mt-2 text-pretty text-2xl font-semibold leading-tight">{seminar.data.title}</h1>
+          <h1 className="mt-2 text-pretty text-2xl font-semibold leading-tight" translate="no">{seminar.data.title}</h1>
         </div>
 
         {seminar.data.description && (
           <Card className="p-4">
-            <p className="text-sm leading-relaxed text-muted-foreground">{seminar.data.description}</p>
+            <p className="text-sm leading-relaxed text-muted-foreground" translate="no">{seminar.data.description}</p>
           </Card>
         )}
 

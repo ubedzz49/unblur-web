@@ -53,7 +53,7 @@ export function RequesterRow({ request }: { request: ResolutionRequest }) {
       </div>
 
       {user.data.bio && (
-        <p className="mb-2.5 text-[13px]" style={{ color: "var(--dim)" }}>
+        <p className="mb-2.5 text-[13px]" style={{ color: "var(--dim)" }} translate="no">
           {user.data.bio}
         </p>
       )}

@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { useMyAiNotes } from "@/lib/queries/ai-notes";
 import type { AiNotesDeliveryStatus } from "@/lib/api";
 import { Card, EmptyState, ListRow, Pill } from "@/components/scoreboard/kit";
+import { intlLocale } from "@/lib/i18n/intl-locale";
 
 const STATUS_LABEL: Record<AiNotesDeliveryStatus, string> = {
   pending: "Generating",
@@ -38,7 +40,12 @@ export default function AiNotesListPage() {
         {notes.isSuccess && notes.data.length === 0 && (
           <EmptyState
             title="No AI notes yet"
-            description="Enable them under your profile settings and they'll show up here after a session."
+            description="Turn them on in your profile and they'll show up here after your next session."
+            action={
+              <Link href="/profile" className="text-sm font-semibold text-primary">
+                Turn on AI notes
+              </Link>
+            }
           />
         )}
 
@@ -49,7 +56,7 @@ export default function AiNotesListPage() {
                 key={delivery.id}
                 href={`/ai-notes/${delivery.id}`}
                 title={<span className="capitalize">{delivery.referenceType} session</span>}
-                meta={new Date(delivery.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                meta={new Date(delivery.createdAt).toLocaleDateString(intlLocale(), { month: "short", day: "numeric", year: "numeric" })}
                 trailing={<Pill tone={STATUS_TONE[delivery.status]}>{STATUS_LABEL[delivery.status]}</Pill>}
               />
             ))}
