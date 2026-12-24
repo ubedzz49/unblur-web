@@ -25,6 +25,7 @@ import { relativeTime } from "@/lib/relative-time";
 import { isMeetingWindowOver } from "@/lib/meeting-window";
 import { useComplaint, useFileComplaint } from "@/lib/queries/complaints";
 import { useMyAiNotes } from "@/lib/queries/ai-notes";
+import { VideoCallEmbed } from "@/components/VideoCallEmbed";
 
 type Tab = "forMyDoubts" | "sentByMe" | "bookings";
 
@@ -242,6 +243,7 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
   const completeBooking = useCompleteBooking();
   const cancelBooking = useCancelBooking();
   const [busy, setBusy] = useState(false);
+  const [inCall, setInCall] = useState(false);
 
   const doubt = useDoubt(booking.doubtId);
   const counterpart = usePublicUser(role === "poster" ? booking.resolverUserId : booking.posterUserId);
@@ -293,7 +295,7 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
       </p>
 
       <div className="flex flex-wrap gap-2">
-        {booking.status === "scheduled" && (
+        {booking.status === "scheduled" && role === "poster" && (
           <Link href={`/bookings/${booking.id}/payment`}>
             <Button type="button" variant="secondary" style={{ width: "auto" }}>
               View payment
@@ -305,12 +307,17 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
             <Button type="button" style={{ width: "auto" }} disabled title="This meeting has ended">
               Meeting ended
             </Button>
-          ) : booking.joinUrl ? (
+          ) : booking.joinUrl && role === "poster" ? (
             <Link href={`/bookings/${booking.id}/payment`}>
               <Button type="button" style={{ width: "auto" }}>
                 Join meeting
               </Button>
             </Link>
+          ) : booking.joinUrl ? (
+            // the payment page belongs to the poster, so the resolver joins right here
+            <Button type="button" style={{ width: "auto" }} onClick={() => setInCall((v) => !v)}>
+              {inCall ? "Hide call" : "Join meeting"}
+            </Button>
           ) : (
             <Button type="button" style={{ width: "auto" }} disabled title="Meeting link isn't ready yet">
               Join meeting (pending)
@@ -327,6 +334,12 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
           </>
         )}
       </div>
+
+      {inCall && booking.status === "scheduled" && !meetingEnded && booking.joinUrl && (
+        <div className="mt-3">
+          <VideoCallEmbed joinUrl={booking.joinUrl} onLeave={() => setInCall(false)} />
+        </div>
+      )}
 
       {booking.status === "scheduled" && !meetingEnded && booking.joinUrl && (
         <p className="mt-2 text-xs text-muted-foreground">
