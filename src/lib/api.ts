@@ -225,6 +225,12 @@ export function createDoubt(token: string, input: CreateDoubtInput) {
   });
 }
 
+export function getDoubt(token: string, doubtId: string) {
+  return request<Doubt>(`/doubts/${doubtId}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
 export function getMyDoubts(token: string, authorUserId: string) {
   const params = new URLSearchParams({ authorUserId });
   return request<Doubt[]>(`/doubts?${params.toString()}`, {

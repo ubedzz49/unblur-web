@@ -103,6 +103,7 @@ const RESOLVER_PROFILE: api.PublicUser = {
 function mockCommon() {
   vi.spyOn(api, "getMe").mockResolvedValue(ME);
   vi.spyOn(api, "getPublicUser").mockResolvedValue(RESOLVER_PROFILE);
+  vi.spyOn(api, "getDoubt").mockResolvedValue(MY_DOUBT);
 }
 
 describe("RequestsPage", () => {
@@ -219,10 +220,21 @@ describe("RequestsPage", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
 
-    expect(await screen.findByText(/as poster/i)).toBeInTheDocument();
-    expect(screen.getByText(/as resolver/i)).toBeInTheDocument();
+    expect(await screen.findByText(/resolver Ravi Kumar/i)).toBeInTheDocument();
+    expect(screen.getByText(/asked by Ravi Kumar/i)).toBeInTheDocument();
     expect(screen.getByText(/^Scheduled$/i)).toBeInTheDocument();
     expect(screen.getByText(/^Completed$/i)).toBeInTheDocument();
+    expect(await screen.findAllByText(MY_DOUBT.title)).toHaveLength(2);
+  });
+
+  it("says no offers are waiting, and points at Bookings, once every offer is handled", async () => {
+    vi.spyOn(api, "getMyDoubts").mockResolvedValue([MY_DOUBT]);
+    vi.spyOn(api, "getResolutionRequests").mockResolvedValue([{ ...INCOMING_REQUEST, status: "accepted" }]);
+    vi.spyOn(api, "getMyBookings").mockResolvedValue([]);
+
+    renderWithProviders(<RequestsPage />);
+
+    expect(await screen.findByText("No offers waiting")).toBeInTheDocument();
   });
 
   it("only shows complete/cancel actions for scheduled bookings, not completed ones", async () => {
@@ -236,7 +248,7 @@ describe("RequestsPage", () => {
     renderWithProviders(<RequestsPage />);
 
     fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
-    await screen.findByText(/as poster/i);
+    await screen.findByText(/resolver Ravi Kumar/i);
 
     // one scheduled booking -> exactly one complete/cancel pair, not one per booking
     expect(screen.getAllByRole("button", { name: /^complete$/i })).toHaveLength(1);
@@ -305,7 +317,7 @@ describe("RequestsPage", () => {
     renderWithProviders(<RequestsPage />);
     fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
 
-    await screen.findByText(/as poster/i);
+    await screen.findByText(/resolver Ravi Kumar/i);
     expect(screen.queryByRole("link", { name: /join meeting/i })).not.toBeInTheDocument();
     const pendingButton = screen.getByRole("button", { name: /join meeting \(pending\)/i });
     expect(pendingButton).toBeDisabled();
@@ -322,7 +334,7 @@ describe("RequestsPage", () => {
     renderWithProviders(<RequestsPage />);
     fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
 
-    await screen.findByText(/as poster/i);
+    await screen.findByText(/resolver Ravi Kumar/i);
     // only one rating prompt -- the poster row, not the resolver row
     expect(screen.getAllByText(/rate this session/i)).toHaveLength(1);
   });
