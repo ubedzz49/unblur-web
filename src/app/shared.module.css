@@ -29,7 +29,7 @@
 }
 
 .heading {
-  font-family: var(--font-fraunces), serif;
+  font-family: var(--font-heading), serif;
   font-weight: 600;
   font-size: clamp(24px, 5vw, 34px);
   line-height: 1.15;

@@ -347,7 +347,7 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
 
       {booking.status === "scheduled" && !meetingEnded && booking.joinUrl && sessionsRecorded() && (
         <p className="mt-2 text-xs text-muted-foreground">
-          This session is recorded for quality and safety. The recording is kept for 15 minutes
+          This session is recorded for quality and safety. The recording is kept for an hour
           after the session ends, then deleted.
         </p>
       )}

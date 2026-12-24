@@ -13,6 +13,8 @@ import { ExpertisePicker } from "@/components/ExpertisePicker";
 import { LanguagePicker } from "@/components/LanguagePicker";
 import { useTranslation } from "@/lib/i18n/context";
 import { Card, ProgressMeter, SectionLabel, StatStrip } from "@/components/scoreboard/kit";
+import { AboutYouPicker } from "@/components/AboutYouPicker";
+import { LookPicker } from "@/components/LookPicker";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/lib/api";
 
@@ -233,6 +235,15 @@ export default function ProfilePage() {
         <div className="mb-9">
           <ExpertisePicker />
         </div>
+
+        {/* Look */}
+        <SectionLabel>Your look</SectionLabel>
+        <Card className="mb-4 p-5">
+          <AboutYouPicker />
+        </Card>
+        <Card className="mb-9 p-5">
+          <LookPicker />
+        </Card>
 
         {/* Settings */}
         <SectionLabel>Settings</SectionLabel>

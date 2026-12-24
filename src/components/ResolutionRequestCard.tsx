@@ -156,7 +156,7 @@ export function ResolutionRequestCard({
       {confirming && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 p-5" role="dialog" aria-modal="true">
           <div className="w-full max-w-[380px] rounded-[18px] border p-7" style={{ borderColor: "var(--line)", background: "var(--surface-2)" }}>
-            <h3 className="mb-3.5 text-[19px] font-semibold" style={{ fontFamily: "var(--font-fraunces)" }}>Confirm and pay</h3>
+            <h3 className="mb-3.5 text-[19px] font-semibold" style={{ fontFamily: "var(--font-heading)" }}>Confirm and pay</h3>
             <div className="flex justify-between border-b py-2.5 text-[13.5px]" style={{ borderColor: "var(--line)" }}>
               <span>{name}, {request.durationMins} minutes</span>
               <span>{total}</span>
@@ -173,7 +173,7 @@ export function ResolutionRequestCard({
               Accepting this offer confirms the booking and charges you now — this is not just a scheduling step. Any
               other offers on this doubt remain open, but only one booking can ever be created.
               {sessionsRecorded() &&
-                " The call is recorded and automatically deleted 15 minutes after it ends unless you file a complaint in that window."}
+                " The call is recorded and automatically deleted an hour after it ends unless you file a complaint in that window."}
             </p>
             <div className="flex gap-2.5">
               <button

@@ -37,7 +37,7 @@ function EligibilityModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-5" role="dialog" aria-modal="true">
       <div className="w-full max-w-[380px] rounded-[18px] border p-7" style={{ borderColor: "var(--line)", background: "var(--surface)" }}>
-        <h3 className="mb-2.5 text-[19px] font-semibold" style={{ fontFamily: "var(--font-fraunces)" }}>Almost there</h3>
+        <h3 className="mb-2.5 text-[19px] font-semibold" style={{ fontFamily: "var(--font-heading)" }}>Almost there</h3>
         <p className="mb-5 text-[13.5px]" style={{ color: "var(--dim)" }}>Hosting a seminar needs both of these, not just one.</p>
 
         <div className="mb-4">
@@ -45,7 +45,7 @@ function EligibilityModal({ onClose }: { onClose: () => void }) {
             <span>Minutes resolved</span>
             <span style={{ color: minutesMet ? "var(--green)" : "var(--paper)" }}>{minutesResolved} / 300</span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full" style={{ background: "#242233" }}>
+          <div className="h-2 overflow-hidden rounded-full" style={{ background: "var(--surface-2)" }}>
             <div
               className="h-full rounded-full"
               style={{ width: `${Math.min(100, (minutesResolved / 300) * 100)}%`, background: minutesMet ? "var(--green)" : "var(--violet)" }}
@@ -60,7 +60,7 @@ function EligibilityModal({ onClose }: { onClose: () => void }) {
               {avgRating.toFixed(1)} / 3.5{ratingMet ? ", met" : ""}
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full" style={{ background: "#242233" }}>
+          <div className="h-2 overflow-hidden rounded-full" style={{ background: "var(--surface-2)" }}>
             <div
               className="h-full rounded-full"
               style={{ width: `${Math.min(100, (avgRating / 3.5) * 100)}%`, background: ratingMet ? "var(--green)" : "var(--violet)" }}

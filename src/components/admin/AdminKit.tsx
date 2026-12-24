@@ -9,7 +9,7 @@ import { ReactNode } from "react";
 export function PageHeader({ title, actions }: { title: string; actions?: ReactNode }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24, gap: 12, flexWrap: "wrap" }}>
-      <h1 style={{ fontFamily: "var(--font-fraunces), serif", fontSize: 24 }}>{title}</h1>
+      <h1 style={{ fontFamily: "var(--font-heading), serif", fontSize: 24 }}>{title}</h1>
       {actions && <div style={{ display: "flex", gap: 10 }}>{actions}</div>}
     </div>
   );
@@ -85,7 +85,7 @@ export function ConfirmModal({
       }}
     >
       <div style={{ background: "var(--surface-2)", border: "1px solid var(--line)", borderRadius: 16, padding: 26, maxWidth: 400, width: "90%" }}>
-        <h3 style={{ fontFamily: "var(--font-fraunces), serif", fontSize: 18, marginBottom: 10 }}>{title}</h3>
+        <h3 style={{ fontFamily: "var(--font-heading), serif", fontSize: 18, marginBottom: 10 }}>{title}</h3>
         <p style={{ color: "var(--dim)", fontSize: 13, marginBottom: 20, lineHeight: 1.6 }}>{body}</p>
         <div style={{ display: "flex", gap: 10 }}>
           <button

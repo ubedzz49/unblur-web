@@ -1,12 +1,14 @@
-// Runs before paint so there's no flash of unstyled layout density/width.
-// There is a single committed dark theme now (see globals.css) -- this script no
-// longer branches on light/dark, it only restores the density/content-width prefs
-// set by the appearance customizer before React hydrates.
+// Runs before paint so there's no flash of the wrong look or layout: restores the colour and
+// font theme last applied on this device, and the density/content-width prefs.
 function buildThemeInit() {
   return `
 (function () {
   try {
     var root = document.documentElement;
+    // the look (lib/looks.ts) saved on this device, so a page never flashes the wrong colours
+    var look = JSON.parse(localStorage.getItem("unblur:look") || "null");
+    if (look && look.theme) root.setAttribute("data-theme", look.theme);
+    if (look && look.font) root.setAttribute("data-font", look.font);
     var layoutPrefs = localStorage.getItem("unblur:layout-prefs");
     if (layoutPrefs) {
       var prefs = JSON.parse(layoutPrefs);
