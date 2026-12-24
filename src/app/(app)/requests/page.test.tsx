@@ -83,8 +83,26 @@ const RESOLVER_BOOKING: api.Booking = {
   completedAt: new Date().toISOString(),
 };
 
+const RESOLVER_PROFILE: api.PublicUser = {
+  id: "user-2",
+  username: "ravi",
+  name: "Ravi Kumar",
+  photoUrl: null,
+  bio: null,
+  stats: {
+    minutesResolved: 120,
+    avgRating: 4.5,
+    ratingCount: 6,
+    minutesListener: 0,
+    gdPoints: 0,
+    eligibility: { canHostSeminar: false, canOrganizeGD: false, canAttendGD: true },
+  },
+  expertise: [],
+};
+
 function mockCommon() {
   vi.spyOn(api, "getMe").mockResolvedValue(ME);
+  vi.spyOn(api, "getPublicUser").mockResolvedValue(RESOLVER_PROFILE);
 }
 
 describe("RequestsPage", () => {
@@ -105,8 +123,10 @@ describe("RequestsPage", () => {
     renderWithProviders(<RequestsPage />);
 
     expect(await screen.findByText(MY_DOUBT.title)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /accept and pay/i })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: /accept and pay/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^reject$/i })).toBeInTheDocument();
+    expect(screen.getByText("Ravi Kumar")).toBeInTheDocument();
+    expect(screen.getByText("★ 4.5 (6) · 120 min resolved")).toBeInTheDocument();
   });
 
   it("shows an empty state when there are no doubts posted yet", async () => {
@@ -141,7 +161,7 @@ describe("RequestsPage", () => {
     renderWithProviders(<RequestsPage />);
 
     await screen.findByText(MY_DOUBT.title);
-    const select = screen.getByLabelText(/choose a time/i) as HTMLSelectElement;
+    const select = (await screen.findByLabelText(/choose a time/i)) as HTMLSelectElement;
     const options = Array.from(select.options).map((o) => o.value);
     expect(options).toEqual(INCOMING_REQUEST.proposedSlots);
 
@@ -166,7 +186,7 @@ describe("RequestsPage", () => {
     renderWithProviders(<RequestsPage />);
 
     await screen.findByText(MY_DOUBT.title);
-    fireEvent.click(screen.getByRole("button", { name: /^reject$/i }));
+    fireEvent.click(await screen.findByRole("button", { name: /^reject$/i }));
 
     await waitFor(() => expect(rejectSpy).toHaveBeenCalledWith("test-token", INCOMING_REQUEST.id));
   });
