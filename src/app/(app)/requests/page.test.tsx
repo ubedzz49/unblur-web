@@ -365,6 +365,22 @@ describe("RequestsPage", () => {
     expect(screen.getAllByText(/rate this session/i)).toHaveLength(1);
   });
 
+  it("shows the existing rating instead of the form when the poster already rated the session", async () => {
+    vi.spyOn(api, "getMyDoubts").mockResolvedValue([]);
+    vi.spyOn(api, "getResolutionRequests").mockResolvedValue([]);
+    vi.spyOn(api, "getMyBookings").mockImplementation((token, role) => {
+      if (role === "poster") return Promise.resolve([{ ...POSTER_BOOKING, status: "completed", viewerRating: 5 }]);
+      return Promise.resolve([]);
+    });
+
+    renderWithProviders(<RequestsPage />);
+    fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
+
+    expect(await screen.findByText(/you rated this session 5★/i)).toBeInTheDocument();
+    expect(screen.queryByText(/rate this session$/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /submit rating/i })).not.toBeInTheDocument();
+  });
+
   it("disables submit until a star rating between 1 and 5 is picked", async () => {
     vi.spyOn(api, "getMyDoubts").mockResolvedValue([]);
     vi.spyOn(api, "getResolutionRequests").mockResolvedValue([]);
