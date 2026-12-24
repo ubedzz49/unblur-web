@@ -6,16 +6,30 @@ import { useEffect } from "react";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useResolutionRequestsForDoubt } from "@/lib/queries/resolution";
 import { usePublicUser } from "@/lib/queries/users";
-import { ResolutionRequest } from "@/lib/api";
+import { PublicUserStats, ResolutionRequest } from "@/lib/api";
 import { ResolutionRequestCard } from "@/components/ResolutionRequestCard";
 import { Avatar } from "@/components/scoreboard/kit";
 
-function RequesterRow({ request }: { request: ResolutionRequest }) {
+function resolverTrackRecord(stats: PublicUserStats): string {
+  if (stats.ratingCount === 0 && stats.minutesResolved === 0) return "New resolver";
+  const rating = stats.ratingCount > 0 ? `★ ${stats.avgRating.toFixed(1)} (${stats.ratingCount})` : "No ratings yet";
+  return `${rating} · ${stats.minutesResolved} min resolved`;
+}
+
+// Who sent an offer, with their track record, above the accept/reject card. Shared by the feed's
+// requests modal and the Requests page. If the profile can't load, the offer itself still shows,
+// so the poster can act on it.
+export function RequesterRow({ request }: { request: ResolutionRequest }) {
   const user = usePublicUser(request.resolverUserId);
 
   if (user.isLoading) return <Skeleton height={60} style={{ marginBottom: 12 }} />;
   if (user.isError || !user.data) {
-    return <p className="mb-3">Couldn&apos;t load this requester&apos;s profile.</p>;
+    return (
+      <div className="mb-5 border-b border-border pb-5 last:mb-0 last:border-b-0 last:pb-0">
+        <p className="mb-3">Couldn&apos;t load this requester&apos;s profile.</p>
+        <ResolutionRequestCard request={request} bare />
+      </div>
+    );
   }
 
   const initials = (user.data.name ?? "?").trim().charAt(0).toUpperCase() || "?";
@@ -28,9 +42,14 @@ function RequesterRow({ request }: { request: ResolutionRequest }) {
         ) : (
           <Avatar initials={initials} size="md" />
         )}
-        <Link href={`/resolvers/${request.resolverUserId}`} className="text-[15px] font-extrabold hover:underline">
-          {user.data.name ?? "Someone"}
-        </Link>
+        <div>
+          <Link href={`/resolvers/${request.resolverUserId}`} className="text-[15px] font-extrabold hover:underline">
+            {user.data.name ?? "Someone"}
+          </Link>
+          <p className="num text-xs" style={{ color: "var(--dim)" }}>
+            {resolverTrackRecord(user.data.stats)}
+          </p>
+        </div>
       </div>
 
       {user.data.bio && (
