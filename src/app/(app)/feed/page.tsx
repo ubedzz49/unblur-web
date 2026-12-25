@@ -13,7 +13,7 @@ import { DoubtRequestsModal } from "@/components/DoubtRequestsModal";
 import { Doubt, ExpertiseTypeOption } from "@/lib/api";
 import { formatExpertiseLabel } from "@/lib/expertise-format";
 import { relativeTime } from "@/lib/relative-time";
-import { EmptyState, Tabs } from "@/components/scoreboard/kit";
+import { Avatar, EmptyState, Tabs, initialsOf } from "@/components/scoreboard/kit";
 
 const STATUS_LABEL: Record<Doubt["status"], string> = {
   open: "Open",
@@ -245,7 +245,7 @@ export default function FeedPage() {
             className="mb-5 flex items-center gap-3 rounded-2xl border px-4.5 py-4"
             style={{ borderColor: "var(--line)", background: "var(--surface)" }}
           >
-            <span className="h-8 w-8 shrink-0 rounded-full" style={{ background: "var(--violet-dim)" }} />
+            <Avatar initials={initialsOf(me.data?.name)} size="xs" />
             <span className="text-sm" style={{ color: "var(--dim)" }}>What&apos;s confusing you right now?</span>
           </Link>
 
