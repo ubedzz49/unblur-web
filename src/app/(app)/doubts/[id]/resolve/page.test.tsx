@@ -59,6 +59,30 @@ describe("ResolveRequestPage", () => {
     expect(screen.getByRole("button", { name: /send offer/i })).not.toBeDisabled();
   });
 
+  it("offers help for credits at one credit a minute, with no amount to type", async () => {
+    renderWithProviders(<ResolveRequestPage />);
+    fireEvent.click(screen.getByRole("button", { name: /^credits$/i }));
+    expect(screen.queryByLabelText(/amount/i)).not.toBeInTheDocument();
+    expect(screen.getByTestId("credits-price")).toHaveTextContent("30 credits");
+    pickSlotViaCalendar("dtp-slot-1");
+
+    vi.spyOn(api, "createResolutionRequest").mockResolvedValue({
+      id: "req-3",
+      doubtId: "doubt-1",
+      resolverUserId: "user-1",
+      durationMins: 30,
+      amountCents: 30,
+      paymentMethod: "credits",
+      proposedSlots: [],
+      status: "pending",
+      acceptedSlotAt: null,
+      createdAt: new Date().toISOString(),
+    });
+    fireEvent.click(screen.getByRole("button", { name: /send offer/i }));
+    await waitFor(() => expect(api.createResolutionRequest).toHaveBeenCalled());
+    expect(vi.mocked(api.createResolutionRequest).mock.calls[0][1]).toMatchObject({ paymentMethod: "credits", amountCents: 30 });
+  });
+
   it("supports adding and removing extra slot rows, up to 3", async () => {
     renderWithProviders(<ResolveRequestPage />);
 

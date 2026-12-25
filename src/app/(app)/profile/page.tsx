@@ -18,6 +18,8 @@ import { LookPicker } from "@/components/LookPicker";
 import { cn } from "@/lib/utils";
 import { ApiError } from "@/lib/api";
 import { intlLocale } from "@/lib/i18n/intl-locale";
+import { CreditsCard } from "@/components/CreditsCard";
+import { SharingSettings } from "@/components/SharingSettings";
 
 /** Merges what the app used to split into separate Profile and Settings pages into
  * ONE dashboard per profile-dashboard.html: identity header, stat strip, eligibility
@@ -231,6 +233,14 @@ export default function ProfilePage() {
           />
         </Card>
 
+        {/* Teach-to-learn credits */}
+        <SectionLabel>Teach-to-learn credits</SectionLabel>
+        <CreditsCard />
+
+        {/* Sharing */}
+        <SectionLabel>Sharing</SectionLabel>
+        <SharingSettings me={me.data} />
+
         {/* Expertise */}
         <SectionLabel>Your expertise</SectionLabel>
         <div className="mb-9">
@@ -253,6 +263,7 @@ export default function ProfilePage() {
             <button
               type="button"
               role="switch"
+              aria-label="AI notes and transcripts"
               aria-checked={me.data.aiNotesAndTranscriptsEnabled}
               onClick={handleToggleAiNotes}
               className="relative h-6 w-10.5 rounded-full transition-colors"
@@ -267,6 +278,16 @@ export default function ProfilePage() {
           <SettingRow title="Password" desc="Change your account password.">
             <Link href="/change-password" className="text-[13px] font-semibold text-primary">
               Change
+            </Link>
+          </SettingRow>
+          <SettingRow title="Answer clips" desc="Clips made from your sessions, and what they have earned.">
+            <Link href="/clips" className="text-[13px] font-semibold text-primary">
+              See clips
+            </Link>
+          </SettingRow>
+          <SettingRow title="Family" desc="Optional: link a parent's account, or follow your child's learning.">
+            <Link href="/family" className="text-[13px] font-semibold text-primary">
+              Open
             </Link>
           </SettingRow>
           <SettingRow title="Payouts" desc="View your payout history and pending holds.">
