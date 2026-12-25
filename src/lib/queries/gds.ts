@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createGd, getGd, getGdEligibility, getGdJoinUrl, getGdResults, getGds, joinGd, voteInGd } from "@/lib/api";
+import { createGd, getGd, getGdEligibility, getGdJoinUrl, getGdParticipants, getGdResults, getGds, joinGd, voteInGd } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 
 const GDS_KEY = ["gds"];
@@ -59,9 +59,22 @@ export function useGdJoinUrl(gdId: string) {
 
 export function useVoteInGd(gdId: string) {
   const { token } = useAuth();
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { firstUserId: string; secondUserId: string; thirdUserId: string }) =>
-      voteInGd(token!, gdId, input.firstUserId, input.secondUserId, input.thirdUserId),
+    mutationFn: (rankedUserIds: string[]) => voteInGd(token!, gdId, rankedUserIds),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: [...GD_KEY, gdId, "participants"] });
+      void queryClient.invalidateQueries({ queryKey: [...GD_KEY, gdId, "results"] });
+    },
+  });
+}
+
+export function useGdParticipants(gdId: string | undefined, enabled: boolean) {
+  const { token } = useAuth();
+  return useQuery({
+    queryKey: [...GD_KEY, gdId, "participants"],
+    queryFn: () => getGdParticipants(token!, gdId!),
+    enabled: token !== null && Boolean(gdId) && enabled,
   });
 }
 

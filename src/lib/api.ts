@@ -956,11 +956,26 @@ export function getGdJoinUrl(token: string, id: string) {
   });
 }
 
-export function voteInGd(token: string, id: string, firstUserId: string, secondUserId: string, thirdUserId: string) {
+// ranked picks, best first: 1st is required, 2nd and 3rd optional for small groups
+export function voteInGd(token: string, id: string, rankedUserIds: string[]) {
+  const [firstUserId, secondUserId, thirdUserId] = rankedUserIds;
   return request<{ voted: boolean }>(`/gds/${id}/vote`, {
     method: "POST",
     headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify({ firstUserId, secondUserId, thirdUserId }),
+  });
+}
+
+export interface GdMembers {
+  organizerUserId: string;
+  participants: { userId: string; spokenSeconds: number }[];
+  viewerVoted: boolean;
+}
+
+// who took part (members only), for the ballot
+export function getGdParticipants(token: string, id: string) {
+  return request<GdMembers>(`/gds/${id}/participants`, {
+    headers: { Authorization: `Bearer ${token}` },
   });
 }
 
