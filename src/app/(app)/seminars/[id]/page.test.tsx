@@ -66,4 +66,34 @@ describe("SeminarDetailPage", () => {
     expect(await screen.findByText(/you're registered/i)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /register/i })).not.toBeInTheDocument();
   });
+
+  it("keeps the join button for a registrant once the seminar is live", async () => {
+    vi.spyOn(api, "getMe").mockResolvedValue({ ...ME, id: "attendee-1" });
+    vi.spyOn(api, "getSeminar").mockResolvedValue({ ...SEMINAR, status: "live", viewerRegistered: true });
+
+    renderWithProviders(<SeminarDetailPage />);
+
+    expect(await screen.findByRole("button", { name: /join meeting/i })).toBeInTheDocument();
+    expect(screen.queryByText(/already started/i)).not.toBeInTheDocument();
+  });
+
+  it("tells someone who didn't register that a live seminar has started, with no join button", async () => {
+    vi.spyOn(api, "getMe").mockResolvedValue({ ...ME, id: "stranger-1" });
+    vi.spyOn(api, "getSeminar").mockResolvedValue({ ...SEMINAR, status: "live" });
+
+    renderWithProviders(<SeminarDetailPage />);
+
+    expect(await screen.findByText(/this seminar has already started/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /join meeting/i })).not.toBeInTheDocument();
+  });
+
+  it("shows a finished seminar as ended, pointing the host at AI notes", async () => {
+    vi.spyOn(api, "getSeminar").mockResolvedValue({ ...SEMINAR, status: "completed" });
+
+    renderWithProviders(<SeminarDetailPage />);
+
+    expect(await screen.findByText(/this seminar has ended/i)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /go to ai notes/i })).toHaveAttribute("href", "/ai-notes");
+    expect(screen.queryByRole("button", { name: /join meeting/i })).not.toBeInTheDocument();
+  });
 });
