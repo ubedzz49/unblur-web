@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { screen, fireEvent, waitFor, within } from "@testing-library/react";
+import type { RevenueFact } from "@/lib/revenue-analytics";
 import AdminDashboardPage from "./page";
 import { renderWithProviders } from "@/test-utils";
 import * as api from "@/lib/api";
@@ -44,7 +45,7 @@ describe("AdminDashboardPage", () => {
     vi.spyOn(api, "getAuditLog").mockResolvedValue([]);
     vi.spyOn(api, "getAdminAiNotes").mockResolvedValue([]);
     vi.spyOn(api, "getExpertiseOptions").mockResolvedValue([]);
-    vi.spyOn(api, "getAdminRevenue").mockResolvedValue([]);
+    vi.spyOn(api, "getAdminRevenueFacts").mockResolvedValue({ from: "", to: "", truncated: false, rows: [] });
     vi.spyOn(api, "getAdminPayouts").mockResolvedValue([]);
     vi.spyOn(api, "getAdminDoubts").mockResolvedValue([]);
     vi.spyOn(api, "getAdminResolverLeaderboard").mockResolvedValue([]);
@@ -176,13 +177,74 @@ describe("AdminDashboardPage", () => {
     await waitFor(() => expect(retrySpy).toHaveBeenCalledWith("admin-test-token", "delivery-1"));
   });
 
-  it("shows the real revenue dashboard, not a locked placeholder", async () => {
-    vi.spyOn(api, "getAdminRevenue").mockResolvedValue([
-      { day: "2026-08-01", type: "resolution", totalFeeCents: 5000, count: 3 },
-    ]);
+  it("analyses revenue: KPIs against the period before, filters, chart types, sorting and the payments list", async () => {
+    const today = new Date();
+    const daysAgo = (n: number, hour = 12) => new Date(today.getFullYear(), today.getMonth(), today.getDate() - n, hour).toISOString();
+    const fact = (over: Partial<RevenueFact>): RevenueFact => ({
+      id: Math.random().toString(36).slice(2),
+      at: daysAgo(1),
+      type: "resolution",
+      currency: "INR",
+      status: "completed",
+      amountCents: 20000,
+      feeCents: 2000,
+      helperCents: 18000,
+      payerId: "payer-1",
+      helperId: "helper-1",
+      payoutStatus: "completed",
+      ...over,
+    });
+    const factsSpy = vi.spyOn(api, "getAdminRevenueFacts").mockResolvedValue({
+      from: "",
+      to: "",
+      truncated: false,
+      rows: [
+        fact({}),
+        fact({ at: daysAgo(2), type: "answer_clip", amountCents: 1000, feeCents: 300, helperCents: 700 }),
+        fact({ at: daysAgo(3), status: "refunded", payoutStatus: "withheld" }),
+        // the period before (31 to 60 days ago) for the comparison
+        fact({ at: daysAgo(40), amountCents: 10000, feeCents: 1000, helperCents: 9000 }),
+      ],
+    });
     renderWithProviders(<AdminDashboardPage />);
     goTo("Revenue dashboard");
-    expect(await screen.findByText("1:1 session")).toBeInTheDocument();
+
+    const kpis = await screen.findByTestId("revenue-kpis");
+    // fees: 2000 + 300 paise this period vs 1000 before
+    expect(within(kpis).getByText("₹23")).toBeInTheDocument();
+    expect(within(kpis).getByText(/130%/)).toBeInTheDocument();
+    expect(factsSpy).toHaveBeenCalled();
+
+    // filter to answer clips only
+    const filters = screen.getByTestId("revenue-filters");
+    fireEvent.click(within(filters).getByRole("button", { name: "Answer clip" }));
+    expect(screen.getByTestId("matching-count")).toHaveTextContent("1 matching payments");
+    fireEvent.click(within(filters).getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByTestId("matching-count")).toHaveTextContent("3 matching payments");
+
+    // any chart, grouped by anything
+    fireEvent.click(screen.getByRole("button", { name: "Donut" }));
+    expect(screen.getByTestId("revenue-chart")).toHaveAttribute("data-kind", "donut");
+    fireEvent.change(screen.getByLabelText("Group by"), { target: { value: "type" } });
+    fireEvent.change(screen.getByLabelText("Measure"), { target: { value: "gross" } });
+    expect(screen.getByTestId("chart-title")).toHaveTextContent("Gross volume by Product");
+
+    // the table sorts by total either way
+    const table = screen.getByTestId("pivot-table");
+    const firstRow = () => within(table).getAllByRole("row")[1];
+    expect(firstRow()).toHaveTextContent("1:1 session");
+    fireEvent.click(within(table).getByRole("button", { name: /Total/ }));
+    expect(firstRow()).toHaveTextContent("Answer clip");
+
+    // days sort by date, across a month boundary too
+    fireEvent.change(screen.getByLabelText("Group by"), { target: { value: "day" } });
+    const days = within(screen.getByTestId("pivot-table")).getAllByRole("row").slice(1, -1).map((r) => r.textContent ?? "");
+    const ownDays = days.filter((d) => !/₹0$/.test(d));
+    expect(ownDays).toHaveLength(2);
+    expect(days.length).toBe(30);
+
+    fireEvent.click(screen.getByRole("button", { name: /Payments \(3\)/ }));
+    expect(within(screen.getByTestId("payments-table")).getAllByRole("row")).toHaveLength(4);
   });
 
   it("shows the real doubts admin view", async () => {

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getMe,
   getMyStats,
@@ -11,9 +11,10 @@ import {
   UserProfile,
 } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { isAdminToken } from "@/lib/auth";
 
 const ME_QUERY_KEY = ["me"];
-const PUBLIC_USER_KEY = ["public-user"];
+export const PUBLIC_USER_KEY = ["public-user"];
 const MY_STATS_KEY = ["my-stats"];
 const USER_SEARCH_KEY = ["user-search"];
 
@@ -37,7 +38,7 @@ export function useMe() {
   return useQuery({
     queryKey: ME_QUERY_KEY,
     queryFn: () => getMe(token!),
-    enabled: token !== null,
+    enabled: token !== null && !isAdminToken(token),
   });
 }
 
@@ -81,4 +82,19 @@ export function useMyStats() {
     queryFn: () => getMyStats(token!),
     enabled: token !== null,
   });
+}
+
+// names for a list of people at once (chart labels, tables), sharing the cache with usePublicUser;
+// an id without a name yet maps to its first eight characters
+export function usePublicUserNames(userIds: readonly string[]): Map<string, string> {
+  const { token } = useAuth();
+  const results = useQueries({
+    queries: userIds.map((id) => ({
+      queryKey: [...PUBLIC_USER_KEY, id],
+      queryFn: () => getPublicUser(token!, id),
+      enabled: token !== null && Boolean(id),
+      staleTime: 5 * 60_000,
+    })),
+  });
+  return new Map(userIds.map((id, i) => [id, results[i]?.data?.name || results[i]?.data?.username || id.slice(0, 8)]));
 }
