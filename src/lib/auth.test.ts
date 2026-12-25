@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from "vitest";
-import { clearToken, getToken, saveToken } from "./auth";
+import { clearToken, getToken, isAdminToken, saveToken } from "./auth";
 
 describe("token storage", () => {
   beforeEach(() => window.localStorage.clear());
@@ -17,5 +17,15 @@ describe("token storage", () => {
     saveToken("abc123");
     clearToken();
     expect(getToken()).toBeNull();
+  });
+});
+
+describe("isAdminToken", () => {
+  const token = (payload: object) => `h.${btoa(JSON.stringify(payload)).replace(/=+$/, "")}.s`;
+  it("tells admin accounts from users by the role claim", () => {
+    expect(isAdminToken(token({ sub: "a", role: "admin" }))).toBe(true);
+    expect(isAdminToken(token({ sub: "a", role: "superadmin" }))).toBe(true);
+    expect(isAdminToken(token({ sub: "u" }))).toBe(false);
+    expect(isAdminToken("not-a-jwt")).toBe(false);
   });
 });

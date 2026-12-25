@@ -757,15 +757,16 @@ export function refundBookingAsAdmin(token: string, bookingId: string) {
   });
 }
 
-export interface RevenueSummaryRow {
-  day: string;
-  type: string;
-  totalFeeCents: number;
-  count: number;
+// one row per payment in [from, to] (days, inclusive), for the revenue analysis
+export interface RevenueFacts {
+  from: string;
+  to: string;
+  truncated: boolean;
+  rows: import("./revenue-analytics").RevenueFact[];
 }
 
-export function getAdminRevenue(token: string) {
-  return request<RevenueSummaryRow[]>("/admin/revenue", {
+export function getAdminRevenueFacts(token: string, from: string, to: string) {
+  return request<RevenueFacts>(`/admin/revenue/facts?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
 }

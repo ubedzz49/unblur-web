@@ -83,6 +83,9 @@ export function looksReadable(text) {
   if (/^[a-z0-9_.:\-/[\]=()]+$/.test(text)) return false; // ids, keys, css, statuses
   if (/^[A-Z0-9_]+$/.test(text)) return false; // CONSTANTS
   if (/var\(--|^(flex|grid|text-|bg-|mt-|px-|py-|rounded|border|w-|h-)/.test(text)) return false;
+  // CSS values and date-string templates built in code ("6px 8px", "1px solid {0}", "{0}T00:00:00")
+  if (/^(\{\d+\}|-?[\d.]+(px|rem|em|%|ms|s|deg)?|solid|dashed|auto)(\s+(\{\d+\}|-?[\d.]+(px|rem|em|%|ms|s|deg)?|solid|dashed|auto))*$/.test(text)) return false;
+  if (/^\{\d+\}T\d\d:\d\d/.test(text)) return false;
   if (/^[\w-]+(\s+[\w-]+:?[\w-]*)*$/.test(text) && /\b(flex|items-|justify-|gap-|text-|font-|rounded|px-|py-|mt-|mb-|grid|hidden|block|inline)/.test(text)) return false;
   if (/^[a-z]+(\.[a-zA-Z]+)+$/.test(text)) return false; // translation keys like nav.home
   return /\s/.test(text) || /^[A-Z]/.test(text);
@@ -162,7 +165,7 @@ export function extractFromSource(fileName, code) {
       const literal = pattern.replace(/\{\d+\}/g, "");
       if (looksReadable(collapseJsxText(literal)) || (/\{\d+\}/.test(pattern) && /[A-Za-z]{2,}/.test(literal) && /\s/.test(literal))) {
         const clean = collapseJsxText(pattern);
-        if (!/^\{\d+\}$/.test(clean) && !/^[\s{}\d/:?&=.-]*$/.test(literal) && !/var\(--|^\/|https?:/.test(clean)) found.add(clean);
+        if (!/^\{\d+\}$/.test(clean) && !/^[\s{}\d/:?&=.-]*$/.test(literal) && !/var\(--|^\/|https?:/.test(clean) && looksReadable(clean)) found.add(clean);
       }
       ts.forEachChild(node, visit);
       return;
