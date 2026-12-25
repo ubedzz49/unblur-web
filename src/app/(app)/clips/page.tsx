@@ -46,7 +46,7 @@ export default function MyClipsPage() {
                     {clip.summary && <p className="mt-1.5 text-xs text-muted-foreground">{clip.summary}</p>}
                     <p className="mt-2 text-xs text-muted-foreground">
                       {clip.role === "helper" ? "You explained this" : "You asked this"}
-                      {clip.status === "published" && ` · ${clip.unlockCount ?? 0} unlocks`}
+                      {clip.status === "published" && ((clip.unlockCount ?? 0) === 1 ? " · 1 unlock" : ` · ${clip.unlockCount ?? 0} unlocks`)}
                       {earned > 0 && ` · you earned ${formatRupees(earned)}`}
                     </p>
                   </Card>
