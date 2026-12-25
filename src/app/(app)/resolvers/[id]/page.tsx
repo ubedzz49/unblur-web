@@ -1,5 +1,6 @@
 "use client";
 
+import { formatScore } from "@/lib/score";
 import { formatAvgRating } from "@/lib/format-rating";
 import { useParams } from "next/navigation";
 import { PageTransition } from "@/components/ui/PageTransition";
@@ -68,7 +69,7 @@ export default function ResolverProfilePage() {
             { value: formatAvgRating(data.stats), label: "average rating" },
             { value: data.stats.minutesResolved, label: "minutes resolved" },
             { value: data.stats.ratingCount, label: "sessions rated" },
-            { value: data.stats.gdPoints, label: "GD score" },
+            { value: formatScore(data.stats.gdPoints), label: "GD score" },
           ]}
         />
 
