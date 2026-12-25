@@ -72,6 +72,11 @@ function isAdminTierRole(role: string | undefined): boolean {
   return role === "admin" || role === "superadmin";
 }
 
+// an admin signs in as an admin account, not a user: there is no /users/me for them
+export function isAdminToken(token: string): boolean {
+  return isAdminTierRole(getRoleFromToken(token));
+}
+
 export function useIsAdmin(): boolean {
   return useSyncExternalStore(
     subscribe,
