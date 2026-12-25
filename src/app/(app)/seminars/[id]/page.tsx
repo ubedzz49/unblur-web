@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useMe, usePublicUser } from "@/lib/queries/users";
 import { formatSessionTime } from "@/lib/format-session-time";
@@ -42,6 +43,7 @@ export default function SeminarDetailPage() {
   if (seminar.isError || !seminar.data) return <p className="py-8 text-sm text-destructive">Couldn&apos;t load this seminar.</p>;
 
   const isHost = me.data?.id === seminar.data.hostUserId;
+  const registered = register.isSuccess || Boolean(seminar.data.viewerRegistered);
 
   async function handleRegister() {
     try {
@@ -95,7 +97,7 @@ export default function SeminarDetailPage() {
           <StatTile label="Duration" value={seminar.data.durationMins} sub="minutes" />
         </div>
 
-        {isHost && seminar.data.status !== "cancelled" && (
+        {isHost && (seminar.data.status === "scheduled" || seminar.data.status === "live") && (
           <Card className="p-4">
             <Button
               variant="secondary"
@@ -108,28 +110,39 @@ export default function SeminarDetailPage() {
           </Card>
         )}
 
-        {!isHost && seminar.data.status === "scheduled" && (
+        {/* registrants keep this while the seminar is live: it holds their "Join meeting" button */}
+        {!isHost && (seminar.data.status === "scheduled" || (seminar.data.status === "live" && registered)) && (
           <RegisterPanel
             fee={seminar.data.entryFeeCents / 100}
             cta={seminar.data.entryFeeCents > 0 ? "Register and pay (sandbox)" : "Register"}
             payeeNote="90% goes to the host, 10% to the platform. Sandbox payment — no real charge."
-            status={register.isSuccess || seminar.data.viewerRegistered ? "joined" : register.isPending ? "paying" : "idle"}
+            status={registered ? "joined" : register.isPending ? "paying" : "idle"}
             onPay={handleRegister}
             hasRoom={seminar.data.hasRoom}
             onGetJoinUrl={handleGetJoinUrl}
           />
         )}
 
-        {!isHost && seminar.data.status !== "scheduled" && seminar.data.status !== "cancelled" && (
+        {!isHost && !registered && seminar.data.status === "live" && (
           <Card className="p-4">
-            <Button
-              variant="secondary"
-              onClick={handleGetJoinUrl}
-              status={joinUrl.isPending ? "loading" : "idle"}
-              loadingLabel="Getting link…"
-            >
-              {seminar.data.hasRoom ? "Join meeting" : "Get join link"}
-            </Button>
+            <p className="text-sm font-semibold">This seminar has already started</p>
+            <p className="mt-1 text-sm text-muted-foreground">Registration closes at the start time. Look out for the next one.</p>
+          </Card>
+        )}
+
+        {seminar.data.status === "completed" && (
+          <Card className="p-4">
+            <p className="text-sm font-semibold">This seminar has ended</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {isHost || registered
+                ? "If you have AI notes on, your summary will show up in AI notes shortly."
+                : "Look out for the next one."}
+            </p>
+            {(isHost || registered) && (
+              <Link href="/ai-notes" className="mt-3 inline-block text-sm font-medium text-primary underline-offset-4 hover:underline">
+                Go to AI notes
+              </Link>
+            )}
           </Card>
         )}
 
