@@ -13,6 +13,8 @@ export interface AnswerClip {
   // the viewer's part in the session the clip came from
   role: "helper" | "learner" | null;
   unlocked: boolean;
+  // the clip replays the session's whiteboard alongside the audio
+  hasBoard?: boolean;
   unlockCount?: number;
   failureReason?: string | null;
   createdAt: string;
@@ -56,4 +58,11 @@ export async function fetchClipAudio(token: string, clipId: string): Promise<Blo
     throw new ApiError(body.error ?? "Couldn't load the audio", res.status, body.code);
   }
   return res.blob();
+}
+
+// the clip's whiteboard replay, with the same access rule as its audio
+export async function fetchClipBoard(token: string, clipId: string): Promise<unknown> {
+  const res = await fetch(`${API_BASE}/clips/${clipId}/board`, { headers: auth(token) });
+  if (!res.ok) throw new ApiError("Couldn't load the whiteboard", res.status);
+  return res.json();
 }
