@@ -463,3 +463,10 @@
 :root:not([data-content-width="wide"]) {
   --content-max-width: 1080px;
 }
+
+/* A clip's whiteboard replay is read only: Excalidraw's menu bar has nothing to offer there, and on
+   narrow boards it covers the bottom of the drawing. */
+.board-replay .excalidraw .App-bottom-bar,
+.board-replay .excalidraw .layer-ui__wrapper__footer {
+  display: none;
+}
