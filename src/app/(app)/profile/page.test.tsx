@@ -47,7 +47,7 @@ describe("ProfilePage (merged profile + settings dashboard)", () => {
     expect(await screen.findByText("210")).toBeInTheDocument();
     expect(screen.getByText("4.2")).toBeInTheDocument();
     expect(screen.getByText("60")).toBeInTheDocument();
-    expect(screen.getByText("128")).toBeInTheDocument();
+    expect(screen.getByText("128.0")).toBeInTheDocument();
   });
 
   it("shows both seminar-hosting conditions and marks the eligibility as needing both", async () => {

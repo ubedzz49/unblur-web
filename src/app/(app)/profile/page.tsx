@@ -1,5 +1,6 @@
 "use client";
 
+import { formatScore } from "@/lib/score";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -205,7 +206,7 @@ export default function ProfilePage() {
             { value: minutesResolved, label: "minutes resolved" },
             { value: stats && stats.ratingCount > 0 ? avgRating.toFixed(1) : "—", label: "average rating" },
             { value: minutesListener, label: "minutes as listener" },
-            { value: gdPoints, label: "GD score" },
+            { value: formatScore(gdPoints), label: "GD score" },
           ]}
         />
 

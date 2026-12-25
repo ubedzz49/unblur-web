@@ -1,5 +1,6 @@
 "use client";
 
+import { formatScore, formatSpeakingTime } from "@/lib/score";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -8,11 +9,6 @@ import { getPublicProfile } from "@/lib/api-public";
 import { Logo } from "@/components/Logo";
 import { Card, SectionLabel, StatStrip } from "@/components/scoreboard/kit";
 import { intlLocale } from "@/lib/i18n/intl-locale";
-
-function speakingTime(seconds: number) {
-  const minutes = Math.round(seconds / 60);
-  return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
-}
 
 // A person's public communication record, opened without signing in. Only shown if they turned
 // it on; the numbers come straight from Unblur, which is what makes them worth showing.
@@ -69,10 +65,10 @@ function ProfileBody({ p }: { p: NonNullable<Awaited<ReturnType<typeof getPublic
         <StatStrip
           className="mb-9"
           stats={[
-            { value: gd.points, label: "GD score" },
+            { value: formatScore(gd.points), label: "GD score" },
             { value: gd.discussions, label: "discussions" },
             { value: gd.topThreeFinishes, label: "top-3 finishes" },
-            { value: speakingTime(gd.spokenSeconds), label: "speaking time" },
+            { value: formatSpeakingTime(gd.spokenSeconds), label: "speaking time" },
           ]}
         />
       ) : (
