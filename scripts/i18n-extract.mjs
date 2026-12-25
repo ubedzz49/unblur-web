@@ -190,6 +190,19 @@ export function extractServiceText(fileName, code) {
   };
   const visit = (node) => {
     if (ts.isPropertyAssignment(node) && SERVICE_PROPS.has(node.name.getText().replace(/["']/g, ""))) take(node.initializer);
+    // a service's own error classes carry messages meant for the user: new ClipError(409, "...").
+    // A plain new Error("...") is internal (config, upstream failures) and is left out.
+    if (ts.isNewExpression(node) && /^[A-Z]\w+Error$/.test(node.expression.getText())) for (const arg of node.arguments ?? []) take(arg);
+    // a shared user-facing message kept in a constant: const RECORDING_GONE = "..." (not long prompts)
+    if (
+      ts.isVariableDeclaration(node) &&
+      /^[A-Z][A-Z0-9_]+$/.test(node.name.getText()) &&
+      node.initializer &&
+      ts.isStringLiteral(node.initializer) &&
+      node.initializer.text.length <= 200
+    ) {
+      take(node.initializer);
+    }
     ts.forEachChild(node, visit);
   };
   visit(sf);
