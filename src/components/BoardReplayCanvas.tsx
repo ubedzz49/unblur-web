@@ -28,10 +28,6 @@ export default function BoardReplayCanvas({ timeline, audio }: BoardReplayCanvas
     const show = (elements: unknown[]) =>
       api.updateScene({ elements: elements as ExcalidrawElement[], captureUpdate: CaptureUpdateAction.NEVER });
 
-    // frame the view on the finished drawing once, so it stays still while the drawing appears
-    const final = r.final() as unknown as ExcalidrawElement[];
-    show(final);
-    if (final.length > 0) api.scrollToContent(final, { fitToContent: true, animate: false });
     let lastPosition = -1;
     const draw = () => {
       const elements = r.at(audio?.currentTime ?? 0);
@@ -40,26 +36,47 @@ export default function BoardReplayCanvas({ timeline, audio }: BoardReplayCanvas
         show(elements);
       }
     };
-    draw();
+    // frame the view on the finished drawing, so it stays still while the drawing appears; 0.8
+    // leaves a margin and keeps the drawing clear of the menu bar along the bottom
+    const fit = () => {
+      const final = r.final() as unknown as ExcalidrawElement[];
+      if (final.length > 0) api.scrollToContent(final, { fitToViewport: true, viewportZoomFactor: 0.8, animate: false });
+    };
 
     let frame = 0;
+    let started = false;
     const loop = () => {
       draw();
       frame = requestAnimationFrame(loop);
     };
     const play = () => {
+      if (!started) return;
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(loop);
     };
     const stop = () => {
+      if (!started) return;
       cancelAnimationFrame(frame);
       draw();
     };
+    // Excalidraw loads its starting scene after handing over the API, and that load replaces
+    // anything set before it finishes, so wait until it has loaded and knows its size
+    const start = () => {
+      const state = api.getAppState();
+      if (state.isLoading || !state.width || !state.height) {
+        frame = requestAnimationFrame(start);
+        return;
+      }
+      started = true;
+      fit();
+      draw();
+      if (audio && !audio.paused) play();
+    };
+    frame = requestAnimationFrame(start);
     audio?.addEventListener("play", play);
     audio?.addEventListener("pause", stop);
     audio?.addEventListener("seeked", stop);
     audio?.addEventListener("ended", stop);
-    if (audio && !audio.paused) play();
     return () => {
       cancelAnimationFrame(frame);
       audio?.removeEventListener("play", play);
@@ -70,12 +87,14 @@ export default function BoardReplayCanvas({ timeline, audio }: BoardReplayCanvas
   }, [api, timeline, audio]);
 
   return (
-    <Excalidraw
-      excalidrawAPI={setApi}
-      theme={theme}
-      viewModeEnabled
-      zenModeEnabled
-      UIOptions={{ canvasActions: { loadScene: false, saveToActiveFile: false, export: false, toggleTheme: false, changeViewBackgroundColor: false, clearCanvas: false, saveAsImage: false } }}
-    />
+    <div className="board-replay h-full w-full">
+      <Excalidraw
+        excalidrawAPI={setApi}
+        theme={theme}
+        viewModeEnabled
+        zenModeEnabled
+        UIOptions={{ canvasActions: { loadScene: false, saveToActiveFile: false, export: false, toggleTheme: false, changeViewBackgroundColor: false, clearCanvas: false, saveAsImage: false } }}
+      />
+    </div>
   );
 }
