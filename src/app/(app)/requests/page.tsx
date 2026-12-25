@@ -28,6 +28,8 @@ import { isMeetingWindowOver } from "@/lib/meeting-window";
 import { useNow } from "@/lib/use-now";
 import { useComplaint, useFileComplaint } from "@/lib/queries/complaints";
 import { useMyAiNotes } from "@/lib/queries/ai-notes";
+import { useShareSessionAsClip } from "@/lib/queries/clips";
+import { ShareClipOption } from "@/components/ShareClipOption";
 import { VideoCallEmbed } from "@/components/VideoCallEmbed";
 import { intlLocale } from "@/lib/i18n/intl-locale";
 import { humanStatus } from "@/lib/event-status";
@@ -106,9 +108,11 @@ function SentRequestRow({ request }: { request: ResolutionRequest }) {
 // poster rates 1-5 stars after a session completes. the booking carries the poster's existing
 // rating (viewerRating), so a rated session shows that instead of the form; a 409 (rated from
 // another tab since the list loaded) is still handled as its own case.
-function RatingPrompt({ bookingId, existingRating }: { bookingId: string; existingRating?: number | null }) {
+function RatingPrompt({ bookingId, existingRating, helperName }: { bookingId: string; existingRating?: number | null; helperName: string }) {
   const { showToast } = useToast();
   const submitRating = useSubmitRating();
+  const shareClip = useShareSessionAsClip();
+  const [shareAsClip, setShareAsClip] = useState(false);
   const [rating, setRating] = useState(0);
   const [feedbackText, setFeedbackText] = useState("");
   const [outcome, setOutcome] = useState<"pending" | "rated" | "already-rated">("pending");
@@ -119,6 +123,15 @@ function RatingPrompt({ bookingId, existingRating }: { bookingId: string; existi
       await submitRating.mutateAsync({ bookingId, rating, feedbackText: feedbackText || undefined });
       setOutcome("rated");
       showToast("Thanks for rating this session");
+      if (shareAsClip) {
+        // separate from the rating: if sharing is refused, the rating still stands
+        try {
+          await shareClip.mutateAsync(bookingId);
+          showToast("Thanks for sharing. We'll let you know when the clip is ready.");
+        } catch (err) {
+          showToast(err instanceof ApiError ? err.message : "Couldn't share this session as a clip.", "error");
+        }
+      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 409) {
         setOutcome("already-rated");
@@ -167,6 +180,7 @@ function RatingPrompt({ bookingId, existingRating }: { bookingId: string; existi
         rows={2}
         className="mb-2 w-full rounded-xl border border-border bg-card p-2 text-base text-foreground"
       />
+      <ShareClipOption helperName={helperName} checked={shareAsClip} onChange={setShareAsClip} />
       <Button
         type="button"
         style={{ width: "auto" }}
@@ -401,7 +415,7 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
 
       {booking.status === "completed" && role === "poster" && (
         <>
-          <RatingPrompt bookingId={booking.id} existingRating={booking.viewerRating} />
+          <RatingPrompt bookingId={booking.id} existingRating={booking.viewerRating} helperName={counterpart.data?.name ?? "your helper"} />
           <ComplaintPrompt bookingId={booking.id} />
         </>
       )}
