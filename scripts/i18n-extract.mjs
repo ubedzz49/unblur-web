@@ -48,7 +48,7 @@ const EXTRA = [
 
 const READABLE_ATTRIBUTES = new Set(["placeholder", "title", "aria-label", "alt", "label", "description", "hint"]);
 const SKIP_ATTRIBUTES = new Set(["className", "style", "href", "src", "id", "type", "name", "role", "key", "data-testid", "rel", "target", "method", "autoComplete", "inputMode", "pattern", "lang", "dir", "variant", "size", "htmlFor", "accept", "translate"]);
-const SKIP_CALLEES = /^(console\.|logger\.|require$|import$|fetch$|api$|apiFetch$|request$|new URL|URL$|localStorage\.|sessionStorage\.|window\.localStorage|document\.|querySelector|addEventListener|removeEventListener|JSON\.|t$|cn$|clsx$|twMerge$|setAttribute$|getAttribute$|searchParams\.|router\.|push$|replace$|useQuery$|queryKey$|invalidateQueries$|describe$|it$|test$|expect$|vi\.|matchMedia$|setProperty$|getPropertyValue$|Symbol$|Intl\.|toLocaleString$|toLocaleDateString$|toLocaleTimeString$|registerTextStreamHandler$|sendText$|unregisterTextStreamHandler$|dynamic$|createElement$|Error$|new Error$)/;
+const SKIP_CALLEES = /^(console\.|logger\.|require$|import$|fetch$|api$|apiFetch$|request$|new URL|URL$|localStorage\.|sessionStorage\.|window\.localStorage|document\.|querySelector|addEventListener|removeEventListener|JSON\.|t$|cn$|clsx$|twMerge$|setAttribute$|getAttribute$|searchParams\.|router\.|push$|replace$|useQuery$|queryKey$|invalidateQueries$|describe$|it$|test$|expect$|vi\.|matchMedia$|setProperty$|getPropertyValue$|Symbol$|Intl\.|toLocaleString$|toLocaleDateString$|toLocaleTimeString$|registerTextStreamHandler$|sendText$|unregisterTextStreamHandler$|createElement$|Error$|new Error$)/;
 
 function walk(dir, files = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

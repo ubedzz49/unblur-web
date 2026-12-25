@@ -83,7 +83,7 @@ export default function ClipPage() {
           ) : c.status === "failed" ? (
             <p className="text-sm text-muted-foreground">We couldn&apos;t make a clip from this session. {c.failureReason}</p>
           ) : c.unlocked ? (
-            <ClipPlayer clipId={c.id} />
+            <ClipPlayer clipId={c.id} hasBoard={c.hasBoard} />
           ) : (
             <>
               <p className="mb-4 text-sm text-muted-foreground">
