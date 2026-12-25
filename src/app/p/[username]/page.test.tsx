@@ -22,7 +22,7 @@ describe("public profile page", () => {
     });
     renderWithProviders(<PublicProfilePage />);
     expect(await screen.findByText("Asha Verma")).toBeInTheDocument();
-    expect(screen.getByText("37")).toBeInTheDocument();
+    expect(screen.getByText("37.0")).toBeInTheDocument();
     expect(screen.getByText(/verified by unblur/i)).toBeInTheDocument();
   });
 
