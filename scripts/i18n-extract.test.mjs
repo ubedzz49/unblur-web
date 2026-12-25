@@ -38,6 +38,17 @@ describe("i18n extraction", () => {
     expect([...found].sort()).toEqual(["Payment confirmed", "Your payment of {0} has been confirmed.", "booking not found"]);
   });
 
+  it("collects messages thrown as errors and kept in message constants", () => {
+    const found = extractServiceText(
+      "service.ts",
+      `const GONE = "this recording has already been deleted";
+       const timeoutMs = 5000;
+       throw new ClipError(409, "only the learner can share it", "learner_only");
+       throw new Error(\`no recordings for room \${room}\`);`,
+    );
+    expect([...found].sort()).toEqual(["only the learner can share it", "this recording has already been deleted"]);
+  });
+
   it("reads the expertise catalog from SQL and decodes entities", () => {
     expect([...extractTaxonomy("-- don't edit\nVALUES ('academic', 'Mathematics', 'mathematics'), ('life', 'Parents'' guidance', 'pg')")]).toEqual([
       "Mathematics",

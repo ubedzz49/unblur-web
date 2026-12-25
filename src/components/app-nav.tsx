@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X, Globe, LogOut, ShieldCheck, Settings } from "lucide-react";
+import { Menu, X, Globe, LogOut, ShieldCheck, Settings, Users, Headphones } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { NotificationBell } from "@/components/NotificationBell";
 import { Logo } from "@/components/Logo";
@@ -115,6 +115,22 @@ export function UserMenu() {
           >
             <Settings className="h-4 w-4" />
             {t("nav.settings")}
+          </Link>
+          <Link
+            href="/clips"
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface)]"
+            onClick={() => setOpen(false)}
+          >
+            <Headphones className="h-4 w-4" />
+            Answer clips
+          </Link>
+          <Link
+            href="/family"
+            className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-[var(--surface)]"
+            onClick={() => setOpen(false)}
+          >
+            <Users className="h-4 w-4" />
+            Family
           </Link>
           {isAdmin && (
             <Link

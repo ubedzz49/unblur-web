@@ -16,6 +16,9 @@ import styles from "./NotificationBell.module.css";
 // besides the payment page, so booking notifications go there and everything else
 // falls back to the requests hub where offers/doubts/bookings all surface
 function destinationFor(notification: AppNotification): string {
+  // a parent is not part of their child's booking, so it opens their Family page instead
+  if (notification.type === "child_booking_confirmed") return "/family";
+  if (notification.referenceType === "answer_clip") return `/clips/${notification.referenceId}`;
   if (notification.referenceType === "booking") {
     return `/bookings/${notification.referenceId}/payment`;
   }
