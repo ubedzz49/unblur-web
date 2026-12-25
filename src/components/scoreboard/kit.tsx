@@ -239,7 +239,12 @@ export function StatStrip({
 }) {
   return (
     <div
-      className={cn('flex overflow-hidden rounded-2xl border border-border bg-border', className)}
+      // two per row on phones once there are four, so labels don't get squeezed or cut off
+      className={cn(
+        'overflow-hidden rounded-2xl border border-border bg-border',
+        stats.length >= 4 && stats.length % 2 === 0 ? 'grid grid-cols-2 sm:flex' : 'flex',
+        className,
+      )}
       style={{ gap: 1 }}
     >
       {stats.map((s, i) => (
