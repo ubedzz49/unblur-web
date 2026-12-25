@@ -4,15 +4,19 @@ const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 // carries the HTTP status alongside the message so callers can branch on e.g. 409 without re-parsing
 export class ApiError extends Error {
   status: number;
+  // a machine-readable reason some services add (e.g. "parent_limit", "insufficient_credits")
+  code?: string;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+// shared by the per-feature API modules (api-clips.ts, api-family.ts, ...)
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
     ...init,
     headers: {
@@ -23,7 +27,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new ApiError(body.error ?? `request to ${path} failed with status ${res.status}`, res.status);
+    throw new ApiError(body.error ?? `request to ${path} failed with status ${res.status}`, res.status, body.code);
   }
   return body as T;
 }
@@ -66,6 +70,9 @@ export interface UserProfile {
   photoUrl: string | null;
   bio: string | null;
   aiNotesAndTranscriptsEnabled: boolean;
+  // off by default: let sessions become answer clips, and show a public profile page
+  answerClipsEnabled?: boolean;
+  publicProfileEnabled?: boolean;
   createdAt: string;
   // absent from an older API; null until the person tells us
   ageGroup?: AgeGroup | null;
@@ -86,6 +93,8 @@ export interface ProfileUpdate {
   photoUrl?: string;
   bio?: string;
   aiNotesAndTranscriptsEnabled?: boolean;
+  answerClipsEnabled?: boolean;
+  publicProfileEnabled?: boolean;
   username?: string;
   ageGroup?: AgeGroup;
   persona?: Persona;
@@ -252,12 +261,16 @@ export function getMyDoubts(token: string, authorUserId: string) {
 
 export type ResolutionRequestStatus = "pending" | "accepted" | "rejected";
 
+// money: amountCents is paise. credits: amountCents is a number of teach-to-learn credits.
+export type PaymentMethod = "money" | "credits";
+
 export interface ResolutionRequest {
   id: string;
   doubtId: string;
   resolverUserId: string;
   durationMins: number;
   amountCents: number;
+  paymentMethod?: PaymentMethod;
   proposedSlots: string[];
   status: ResolutionRequestStatus;
   acceptedSlotAt: string | null;
@@ -267,7 +280,9 @@ export interface ResolutionRequest {
 export interface CreateResolutionRequestInput {
   doubtId: string;
   durationMins: number;
+  // ignored for credits: the server prices those at one credit a minute
   amountCents: number;
+  paymentMethod?: PaymentMethod;
   proposedSlots: string[];
 }
 
@@ -307,6 +322,7 @@ export interface Booking {
   slotAt: string;
   durationMins: number;
   amountCents: number;
+  paymentMethod?: PaymentMethod;
   paymentId: string;
   status: BookingStatus;
   completedAt: string | null;

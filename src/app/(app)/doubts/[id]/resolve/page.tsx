@@ -39,6 +39,8 @@ export default function ResolveRequestPage() {
   const [durationMins, setDurationMins] = useState(30);
   const [durationInput, setDurationInput] = useState("30");
   const [amountRupees, setAmountRupees] = useState("");
+  // teach-to-learn: help for credits (1 credit a minute) instead of money
+  const [forCredits, setForCredits] = useState(false);
   const [slots, setSlots] = useState<string[]>([""]);
   const [quickPickInput, setQuickPickInput] = useState("");
   const [submitStatus, setSubmitStatus] = useState<ButtonStatus>("idle");
@@ -52,9 +54,7 @@ export default function ResolveRequestPage() {
   const isValid =
     durationMins >= MIN_DURATION_MINS &&
     durationMins <= MAX_DURATION_MINS &&
-    amountRupees.trim().length > 0 &&
-    Number.isFinite(amountNumber) &&
-    amountNumber > 0 &&
+    (forCredits || (amountRupees.trim().length > 0 && Number.isFinite(amountNumber) && amountNumber > 0)) &&
     allFilledSlotsValid;
 
   function selectDurationPreset(preset: number) {
@@ -117,7 +117,8 @@ export default function ResolveRequestPage() {
       await sendRequest.mutateAsync({
         doubtId,
         durationMins,
-        amountCents: Math.round(amountNumber * 100),
+        amountCents: forCredits ? durationMins : Math.round(amountNumber * 100),
+        paymentMethod: forCredits ? "credits" : "money",
         proposedSlots: filledSlots.map((s) => new Date(s).toISOString()),
       });
       setSubmitStatus("success");
@@ -167,15 +168,33 @@ export default function ResolveRequestPage() {
                 />
               </div>
 
-              <Input
-                id="amount"
-                label="Amount (₹)"
-                type="number"
-                step="1"
-                value={amountRupees}
-                onChange={(e) => setAmountRupees(e.target.value)}
-                placeholder="e.g. 200"
-              />
+              <div className="mb-4">
+                <SectionLabel>Price</SectionLabel>
+                <div className="mb-2.5 flex flex-wrap gap-2" role="radiogroup" aria-label="How you want to be paid">
+                  <Button type="button" variant={forCredits ? "secondary" : "primary"} style={{ width: "auto" }} aria-pressed={!forCredits} onClick={() => setForCredits(false)}>
+                    Money
+                  </Button>
+                  <Button type="button" variant={forCredits ? "primary" : "secondary"} style={{ width: "auto" }} aria-pressed={forCredits} onClick={() => setForCredits(true)}>
+                    Credits
+                  </Button>
+                </div>
+                {forCredits ? (
+                  <p className="text-xs text-muted-foreground" data-testid="credits-price">
+                    <span className="num font-semibold text-foreground">{durationMins} credits</span>, 1 credit for each minute. You
+                    earn them after the session and can spend them when you need help yourself. No platform fee.
+                  </p>
+                ) : (
+                  <Input
+                    id="amount"
+                    label="Amount (₹)"
+                    type="number"
+                    step="1"
+                    value={amountRupees}
+                    onChange={(e) => setAmountRupees(e.target.value)}
+                    placeholder="e.g. 200"
+                  />
+                )}
+              </div>
 
               <div className="mb-4">
                 <SectionLabel>Proposed time slots</SectionLabel>

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/money";
 import { sessionsRecorded } from "@/lib/recording";
 import { useState } from "react";
 import { useToast } from "@/components/ui/Toast";
@@ -25,9 +26,6 @@ const STATUS_STYLE: Record<ResolutionRequestStatus, React.CSSProperties> = {
 // platformFeeCents on the resulting Payment record is computed server-side.
 const PLATFORM_FEE_RATE = 0.1;
 
-function formatAmount(amountCents: number): string {
-  return `₹${(amountCents / 100).toFixed(0)}`;
-}
 
 function formatSlot(iso: string): string {
   return new Date(iso).toLocaleString(intlLocale(), {
@@ -94,7 +92,8 @@ export function ResolutionRequestCard({
     }
   }
 
-  const total = formatAmount(request.amountCents);
+  const isCredits = request.paymentMethod === "credits";
+  const total = formatPrice(request.amountCents, request.paymentMethod);
 
   const body = (
     <>
@@ -163,8 +162,8 @@ export function ResolutionRequestCard({
               <span>{total}</span>
             </div>
             <div className="flex justify-between border-b py-2.5 text-[13.5px]" style={{ borderColor: "var(--line)" }}>
-              <span>Unblur platform fee ({Math.round(PLATFORM_FEE_RATE * 100)}%)</span>
-              <span>Included</span>
+              <span>{isCredits ? "Teach-to-learn credits, no platform fee" : `Unblur platform fee (${Math.round(PLATFORM_FEE_RATE * 100)}%)`}</span>
+              <span>{isCredits ? "1 credit a minute" : "Included"}</span>
             </div>
             <div className="flex justify-between py-2.5 text-[13.5px] font-bold" style={{ color: "var(--green)" }}>
               <span>Total</span>

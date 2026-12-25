@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { AnsweredBefore } from "@/components/AnsweredBefore";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { Button, ButtonStatus } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -24,6 +25,17 @@ export default function NewDoubtPage() {
   const [submitStatus, setSubmitStatus] = useState<ButtonStatus>("idle");
 
   const isValid = title.trim().length > 0 && expertise.length > 0;
+
+  // clips that already answer this doubt, looked up once the person pauses typing
+  const [settledText, setSettledText] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setSettledText(`${title}\n${description}`.trim()), 700);
+    return () => clearTimeout(timer);
+  }, [title, description]);
+  const clipQuery = useMemo(
+    () => (settledText.length >= 12 && expertise.length > 0 ? { text: settledText, expertiseLevelIds: expertise.map((e) => e.levelId) } : null),
+    [settledText, expertise],
+  );
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -90,6 +102,9 @@ export default function NewDoubtPage() {
             </Button>
           </form>
         </Card>
+        <div className="max-w-[480px]">
+          <AnsweredBefore query={clipQuery} />
+        </div>
       </section>
     </PageTransition>
   );

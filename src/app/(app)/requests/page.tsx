@@ -1,5 +1,6 @@
 "use client";
 
+import { formatPrice } from "@/lib/money";
 import { sessionsRecorded } from "@/lib/recording";
 import Link from "next/link";
 import { useState } from "react";
@@ -53,9 +54,7 @@ const REQUEST_STATUS_TONE: Record<ResolutionRequestStatus, "outline" | "gold" | 
   rejected: "danger",
 };
 
-function formatAmount(amountCents: number): string {
-  return `₹${(amountCents / 100).toFixed(0)}`;
-}
+const formatAmount = formatPrice;
 
 function formatTime(date: Date): string {
   return date.toLocaleTimeString(intlLocale(), { hour: "numeric", minute: "2-digit" });
@@ -95,7 +94,7 @@ function SentRequestRow({ request }: { request: ResolutionRequest }) {
     <Card className="mb-3 p-4">
       <div className="mb-1.5 flex items-center justify-between gap-2">
         <span className="num text-sm font-extrabold">
-          {request.durationMins} min · {formatAmount(request.amountCents)}
+          {request.durationMins} min · {formatAmount(request.amountCents, request.paymentMethod)}
         </span>
         <Pill tone={REQUEST_STATUS_TONE[request.status]}>{humanStatus(request.status)}</Pill>
       </div>
@@ -309,7 +308,7 @@ function BookingRow({ booking, role }: { booking: Booking; role: "poster" | "res
       </div>
       {doubt.data && <p className="mb-1 text-[15px] font-semibold" translate="no">{doubt.data.title}</p>}
       <p className="num mb-2.5 text-sm text-muted-foreground">
-        {booking.durationMins} min · {formatAmount(booking.amountCents)} ·{" "}
+        {booking.durationMins} min · {formatAmount(booking.amountCents, booking.paymentMethod)} ·{" "}
         {role === "poster" ? `with ${counterpart.data?.name ?? "…"}` : `asked by ${counterpart.data?.name ?? "…"}`}
       </p>
 
