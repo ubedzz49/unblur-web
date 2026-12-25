@@ -1,5 +1,6 @@
 "use client";
 
+import { NotesText } from "@/components/NotesText";
 import { useParams } from "next/navigation";
 import { PageTransition } from "@/components/ui/PageTransition";
 import { Button } from "@/components/ui/Button";
@@ -105,7 +106,7 @@ export default function AiNotesDeliveryPage() {
               <section>
                 <SectionLabel>Notes</SectionLabel>
                 <Card className="p-5">
-                  <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">{notesText}</p>
+                  <NotesText text={notesText} />
                 </Card>
               </section>
             )}
