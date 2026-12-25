@@ -182,7 +182,7 @@ describe("AdminDashboardPage", () => {
     ]);
     renderWithProviders(<AdminDashboardPage />);
     goTo("Revenue dashboard");
-    expect(await screen.findByText("resolution")).toBeInTheDocument();
+    expect(await screen.findByText("1:1 session")).toBeInTheDocument();
   });
 
   it("shows the real doubts admin view", async () => {
