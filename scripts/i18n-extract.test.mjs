@@ -59,6 +59,11 @@ describe("i18n extraction", () => {
     expect([...found]).toEqual(["Opening the whiteboard…"]);
   });
 
+  it("leaves CSS values and date-string templates built in code alone", () => {
+    const found = extractFromSource("chart.tsx", "const a = { padding: \"6px 8px\", border: `1px solid ${c}` }; const d = new Date(`${day}T00:00:00`); const t = `${n} matching payments`;");
+    expect([...found]).toEqual(["{0} matching payments"]);
+  });
+
   it("reads the expertise catalog from SQL and decodes entities", () => {
     expect([...extractTaxonomy("-- don't edit\nVALUES ('academic', 'Mathematics', 'mathematics'), ('life', 'Parents'' guidance', 'pg')")]).toEqual([
       "Mathematics",

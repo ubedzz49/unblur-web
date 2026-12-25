@@ -34,3 +34,12 @@ Object.defineProperty(window, "localStorage", {
   value: new MemoryStorage(),
   writable: true,
 });
+
+// jsdom has no ResizeObserver; charts (recharts' ResponsiveContainer) need one to mount
+if (typeof globalThis.ResizeObserver === "undefined") {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+}

@@ -18,7 +18,7 @@ import {
   getAdminLogLevels,
   getAdminPayouts,
   getAdminResolverLeaderboard,
-  getAdminRevenue,
+  getAdminRevenueFacts,
   getAdminSeminars,
   getAdminUsers,
   getAdminUsersList,
@@ -268,12 +268,15 @@ const ADMIN_DOUBTS_KEY = ["admin", "doubts"];
 const ADMIN_LEADERBOARD_KEY = ["admin", "resolver-leaderboard"];
 const ADMIN_LOG_LEVELS_KEY = ["admin", "log-levels"];
 
-export function useAdminRevenue() {
+export function useAdminRevenueFacts(from: string, to: string) {
   const { token } = useAuth();
   return useQuery({
-    queryKey: ADMIN_REVENUE_KEY,
-    queryFn: () => getAdminRevenue(token!),
-    enabled: token !== null,
+    queryKey: [...ADMIN_REVENUE_KEY, "facts", from, to],
+    queryFn: () => getAdminRevenueFacts(token!, from, to),
+    enabled: token !== null && Boolean(from) && Boolean(to),
+    // moving between ranges keeps the last answer on screen until the new one arrives
+    placeholderData: (previous) => previous,
+    staleTime: 60_000,
   });
 }
 
