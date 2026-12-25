@@ -7,7 +7,7 @@ import { useSeminarEligibility, useSeminars } from "@/lib/queries/seminars";
 import { useMyStats } from "@/lib/queries/users";
 import { usePublicUser } from "@/lib/queries/users";
 import { PageTransition } from "@/components/ui/PageTransition";
-import { Card, EmptyState, ListRow, LiveDot, PageHeading, Pill, SectionLabel } from "@/components/scoreboard/kit";
+import { Avatar, Card, EmptyState, ListRow, LiveDot, PageHeading, Pill, SectionLabel, initialsOf } from "@/components/scoreboard/kit";
 import type { Seminar } from "@/lib/api";
 import { intlLocale } from "@/lib/i18n/intl-locale";
 
@@ -19,7 +19,7 @@ function HostRow({ hostUserId }: { hostUserId: string }) {
   const host = usePublicUser(hostUserId);
   return (
     <div className="mb-3.5 flex items-center gap-2.5">
-      <span className="h-6.5 w-6.5 shrink-0 rounded-full" style={{ background: "var(--violet-dim)" }} />
+      <Avatar initials={initialsOf(host.data?.name)} size="xs" />
       <span className="text-[12.5px]" style={{ color: "var(--dim)" }}>
         {host.data?.name ?? "Resolver"}
         {host.data && host.data.stats.ratingCount > 0 ? `, ${formatAvgRating(host.data.stats)} average rating` : ""}
