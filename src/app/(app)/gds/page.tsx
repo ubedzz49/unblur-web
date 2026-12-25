@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useGdEligibility, useGds } from "@/lib/queries/gds";
 import { PageTransition } from "@/components/ui/PageTransition";
-import { Card, PageHeading, Pill } from "@/components/scoreboard/kit";
+import { Card, EmptyState, ListRow, PageHeading, Pill, SectionLabel } from "@/components/scoreboard/kit";
 import type { Gd } from "@/lib/api";
 import { intlLocale } from "@/lib/i18n/intl-locale";
 
@@ -17,8 +17,26 @@ function speakingCapMins(durationMins: number): number {
   return Math.round((durationMins / 10) * 10) / 10;
 }
 
+// finished in the last week, newest first, so people can get back to results and notes
+const RECENT_MS = 7 * 24 * 3600_000;
+function recentlyFinished<T extends { status: string; scheduledAt: string; durationMins: number }>(items: T[] | undefined): T[] {
+  const now = Date.now();
+  return (items ?? [])
+    .filter((x) => x.status === "completed" && now - (new Date(x.scheduledAt).getTime() + x.durationMins * 60_000) < RECENT_MS)
+    .sort((a, b) => new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime())
+    .slice(0, 6);
+}
+
+// voting stays open for a day after the GD ends
+const VOTING_MS = 24 * 3600_000;
+function votingOpen(gd: Gd): boolean {
+  return Date.now() - (new Date(gd.scheduledAt).getTime() + gd.durationMins * 60_000) < VOTING_MS;
+}
+
 export default function GdsPage() {
   const gds = useGds(true);
+  const allGds = useGds(false);
+  const recent = recentlyFinished(allGds.data);
   const eligibility = useGdEligibility();
 
   return (
@@ -49,7 +67,16 @@ export default function GdsPage() {
 
         {gds.isLoading && <p className="text-sm text-muted-foreground">Loading GDs…</p>}
         {gds.isError && <p className="text-sm text-muted-foreground">Couldn&apos;t load GDs.</p>}
-        {gds.isSuccess && gds.data.length === 0 && <p className="text-sm text-muted-foreground">No upcoming GDs yet.</p>}
+        {gds.isSuccess && gds.data.length === 0 && (
+          <EmptyState
+            title="No discussions coming up"
+            description={
+              eligibility.data?.canOrganizeGD
+                ? "Start one: pick a topic and a time, and people can join until it begins."
+                : "New group discussions show up here as soon as they're scheduled."
+            }
+          />
+        )}
 
         <div className="grid grid-cols-1 gap-4.5 sm:grid-cols-2">
           {gds.data?.map((gd: Gd) => (
@@ -76,6 +103,27 @@ export default function GdsPage() {
             </Link>
           ))}
         </div>
+
+        {recent.length > 0 && (
+          <div className="mt-10">
+            <SectionLabel>Recently finished</SectionLabel>
+            <Card className="p-5">
+              {recent.map((gd, i) => {
+                const open = votingOpen(gd);
+                return (
+                  <ListRow
+                    key={gd.id}
+                    href={`/gds/${gd.id}`}
+                    bordered={i < recent.length - 1}
+                    title={<span translate="no">{gd.topic}</span>}
+                    meta={new Date(gd.scheduledAt).toLocaleDateString(intlLocale(), { month: "short", day: "numeric" })}
+                    trailing={<Pill tone={open ? "gold" : "outline"}>{open ? "Voting open" : "Results"}</Pill>}
+                  />
+                );
+              })}
+            </Card>
+          </div>
+        )}
       </div>
     </PageTransition>
   );
