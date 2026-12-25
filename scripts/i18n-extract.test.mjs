@@ -38,6 +38,11 @@ describe("i18n extraction", () => {
     expect([...found].sort()).toEqual(["Payment confirmed", "Your payment of {0} has been confirmed.", "booking not found"]);
   });
 
+  it("collects one-word lowercase labels in stat lists", () => {
+    const found = extractFromSource("page.tsx", `const stats = [{ value: n, label: "ratings" }, { value: m, label: "discussions", key: "gd" }];`);
+    expect([...found].sort()).toEqual(["discussions", "ratings"]);
+  });
+
   it("collects messages thrown as errors and kept in message constants", () => {
     const found = extractServiceText(
       "service.ts",

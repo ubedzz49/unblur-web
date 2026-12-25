@@ -138,6 +138,11 @@ export function extractFromSource(fileName, code) {
         // values of these are machine-facing; but `value` in option lists is too, labels sit in `label`
         return;
       }
+      // a label is always for people, even one lowercase word ({ value: n, label: "ratings" })
+      if (["label", "title", "hint", "description"].includes(key) && ts.isStringLiteral(node.initializer) && /[A-Za-z]{2,}/.test(node.initializer.text)) {
+        found.add(collapseJsxText(node.initializer.text));
+        return;
+      }
     }
     if (ts.isBinaryExpression(node) && [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken].includes(node.operatorToken.kind)) return;
     if (ts.isCaseClause(node)) {
