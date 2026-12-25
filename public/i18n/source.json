@@ -1254,7 +1254,7 @@
  "This session is recorded for quality and safety and automatically deleted an hour after it ends.",
  "This session is recorded for quality and safety. The recording is kept for an hour after the session ends (longer if you report a problem), then deleted.",
  "this session's clip was withdrawn",
- "this session's recording has already been deleted. A session can be shared as a clip within 15 minutes of ending",
+ "this session's recording has already been deleted. A session can be shared as a clip within {0} minutes of ending",
  "This stops {0} from logging in with OTP or password. Their data and content stay intact, this only locks account access, and can be reversed with unblock.",
  "this user",
  "This user has no email on file, so they can't be blocked this way.",

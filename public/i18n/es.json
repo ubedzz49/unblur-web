@@ -1254,7 +1254,7 @@
  "This session is recorded for quality and safety and automatically deleted an hour after it ends.": "Esta sesión se graba para calidad y seguridad y se elimina automáticamente una hora después de terminar.",
  "This session is recorded for quality and safety. The recording is kept for an hour after the session ends (longer if you report a problem), then deleted.": "Esta sesión se graba para calidad y seguridad. La grabación se conserva una hora después de que termine (más tiempo si reportas un problema), luego se elimina.",
  "this session's clip was withdrawn": "el clip de esta sesión fue retirado",
- "this session's recording has already been deleted. A session can be shared as a clip within 15 minutes of ending": "la grabación de esta sesión ya ha sido eliminada. Una sesión puede compartirse como clip dentro de 15 minutos de finalizar",
+ "this session's recording has already been deleted. A session can be shared as a clip within {0} minutes of ending": "la grabación de esta sesión ya ha sido eliminada. Una sesión puede compartirse como clip dentro de {0} minutos de finalizar",
  "This stops {0} from logging in with OTP or password. Their data and content stay intact, this only locks account access, and can be reversed with unblock.": "Esto impide que {0} inicie sesión con OTP o contraseña. Sus datos y contenido permanecen intactos; solo bloquea el acceso a la cuenta, y se puede revertir con desbloqueo.",
  "this user": "este usuario",
  "This user has no email on file, so they can't be blocked this way.": "Este usuario no tiene correo registrado, por lo que no se puede bloquear de esta manera.",
