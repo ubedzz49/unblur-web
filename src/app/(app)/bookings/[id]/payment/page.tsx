@@ -19,6 +19,7 @@ import { formatPrice } from "@/lib/money";
 import { ApiError } from "@/lib/api";
 import { useShareSessionAsClip } from "@/lib/queries/clips";
 import { useCredits } from "@/lib/queries/credits";
+import { ShareClipOption } from "@/components/ShareClipOption";
 
 const formatAmount = formatPrice;
 
@@ -102,15 +103,9 @@ function RatingCard({ bookingId, resolverName, canShare }: { bookingId: string; 
               className="mb-4 min-h-[80px] w-full rounded-lg border border-border bg-muted p-3.5 text-sm text-foreground"
             />
             {canShare && (
-              <label className="mb-4 flex items-start gap-2.5 text-[13px]">
-                <input type="checkbox" checked={shareAsClip} onChange={(e) => setShareAsClip(e.target.checked)} className="mt-0.5" />
-                <span>
-                  Let others with the same doubt learn from this session.
-                  <span className="block text-xs text-muted-foreground">
-                    A short audio clip of the explanation, if {resolverName} allows clips. No names or faces, and you can withdraw it later.
-                  </span>
-                </span>
-              </label>
+              <div className="mb-1">
+                <ShareClipOption helperName={resolverName} checked={shareAsClip} onChange={setShareAsClip} />
+              </div>
             )}
             <Button
               type="button"

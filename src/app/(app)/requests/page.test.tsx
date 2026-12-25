@@ -3,6 +3,7 @@ import { screen, fireEvent, waitFor } from "@testing-library/react";
 import RequestsPage from "./page";
 import { renderWithProviders } from "@/test-utils";
 import * as api from "@/lib/api";
+import * as clipsApi from "@/lib/api-clips";
 import { saveToken } from "@/lib/auth";
 
 vi.mock("@/components/VideoCallEmbed", () => ({
@@ -498,6 +499,47 @@ describe("RequestsPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /submit rating/i }));
 
     await waitFor(() => expect(screen.getAllByText(/you.ve already rated this session/i).length).toBeGreaterThan(0));
+  });
+
+  it("shares the session as an answer clip when the poster ticks the box while rating", async () => {
+    vi.spyOn(api, "getMyDoubts").mockResolvedValue([]);
+    vi.spyOn(api, "getResolutionRequests").mockResolvedValue([]);
+    vi.spyOn(api, "getMyBookings").mockImplementation((token, role) => {
+      if (role === "poster") return Promise.resolve([{ ...POSTER_BOOKING, status: "completed" }]);
+      return Promise.resolve([]);
+    });
+    vi.spyOn(api, "getComplaint").mockResolvedValue(null);
+    vi.spyOn(api, "submitRating").mockResolvedValue({ bookingId: POSTER_BOOKING.id, rating: 5 } as never);
+    const shareSpy = vi.spyOn(clipsApi, "shareSessionAsClip").mockResolvedValue({ id: "clip-1", status: "processing" } as never);
+
+    renderWithProviders(<RequestsPage />);
+    fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
+    await screen.findByText(/rate this session/i);
+    fireEvent.click(screen.getByRole("button", { name: /^5 stars$/i }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /let others with the same doubt learn/i }));
+    fireEvent.click(screen.getByRole("button", { name: /submit rating/i }));
+
+    await waitFor(() => expect(shareSpy).toHaveBeenCalledWith(expect.any(String), POSTER_BOOKING.id));
+  });
+
+  it("doesn't share when the box is left unticked", async () => {
+    vi.spyOn(api, "getMyDoubts").mockResolvedValue([]);
+    vi.spyOn(api, "getResolutionRequests").mockResolvedValue([]);
+    vi.spyOn(api, "getMyBookings").mockImplementation((token, role) => {
+      if (role === "poster") return Promise.resolve([{ ...POSTER_BOOKING, status: "completed" }]);
+      return Promise.resolve([]);
+    });
+    vi.spyOn(api, "getComplaint").mockResolvedValue(null);
+    vi.spyOn(api, "submitRating").mockResolvedValue({ bookingId: POSTER_BOOKING.id, rating: 4 } as never);
+    const shareSpy = vi.spyOn(clipsApi, "shareSessionAsClip");
+
+    renderWithProviders(<RequestsPage />);
+    fireEvent.click(screen.getByRole("tab", { name: /bookings/i }));
+    await screen.findByText(/rate this session/i);
+    fireEvent.click(screen.getByRole("button", { name: /^4 stars$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /submit rating/i }));
+    await screen.findByText(/you rated this session 4/i);
+    expect(shareSpy).not.toHaveBeenCalled();
   });
 
   it("lets the poster report an issue on a completed booking, and shows the resulting status", async () => {
