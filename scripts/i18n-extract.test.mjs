@@ -54,6 +54,11 @@ describe("i18n extraction", () => {
     expect([...found].sort()).toEqual(["only the learner can share it", "this recording has already been deleted"]);
   });
 
+  it("collects the loading text of a lazily loaded component", () => {
+    const found = extractFromSource("call.tsx", `const Board = dynamic(() => import("./Board"), { ssr: false, loading: () => <p>Opening the whiteboard…</p> });`);
+    expect([...found]).toEqual(["Opening the whiteboard…"]);
+  });
+
   it("reads the expertise catalog from SQL and decodes entities", () => {
     expect([...extractTaxonomy("-- don't edit\nVALUES ('academic', 'Mathematics', 'mathematics'), ('life', 'Parents'' guidance', 'pg')")]).toEqual([
       "Mathematics",

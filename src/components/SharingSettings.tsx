@@ -38,7 +38,7 @@ export function SharingSettings({ me }: { me: UserProfile }) {
         desc={
           isUnder13
             ? "Not available for under-13 accounts."
-            : "When a learner also agrees, the moment you answered their doubt becomes a short audio clip. Others with the same doubt can unlock it, and you earn 70% of every unlock."
+            : "When a learner also agrees, the moment you answered their doubt becomes a short clip: the audio, and the whiteboard if you used it. Others with the same doubt can unlock it, and you earn 70% of every unlock."
         }
       >
         <Switch label="Answer clips" checked={Boolean(me.answerClipsEnabled)} disabled={isUnder13 || update.isPending} onChange={() => toggle("answerClipsEnabled")} />
