@@ -1,5 +1,6 @@
 "use client";
 
+import { AnsweredBefore } from "@/components/AnsweredBefore";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
@@ -129,6 +130,8 @@ export function DoubtRequestsModal({ doubtId, onClose }: { doubtId: string; onCl
 
         {requests.isSuccess &&
           requests.data.map((request) => <RequesterRow key={request.id} request={request} />)}
+
+        <AnsweredBefore query={{ doubtId }} />
       </div>
     </div>
   );

@@ -91,7 +91,7 @@ describe("ProfilePage (merged profile + settings dashboard)", () => {
     const updateSpy = vi.spyOn(api, "updateMe").mockResolvedValue({ ...baseUser, aiNotesAndTranscriptsEnabled: false });
     renderWithProviders(<ProfilePage />);
 
-    const toggle = await screen.findByRole("switch");
+    const toggle = await screen.findByRole("switch", { name: /ai notes/i });
     fireEvent.click(toggle);
 
     await waitFor(() =>
