@@ -1,5 +1,6 @@
 "use client";
 
+import { auditActionLabel, expertiseKindLabel, paymentTypeLabel, targetTypeLabel } from "@/lib/admin-labels";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -105,7 +106,8 @@ function OverviewSection({ onNavigate }: { onNavigate: (s: Section) => void }) {
               style={{ display: "flex", justifyContent: "space-between", padding: "11px 0", borderBottom: "1px solid var(--line)", fontSize: 12.5, gap: 12 }}
             >
               <span>
-                {entry.action} — {entry.targetType}:{entry.targetId.slice(0, 8)}
+                {auditActionLabel(entry.action)} · {targetTypeLabel(entry.targetType)}{" "}
+                <span translate="no">{entry.targetId.slice(0, 8)}</span>
               </span>
               <span style={{ color: "var(--dim)", whiteSpace: "nowrap" }}>
                 {entry.adminUsername}, {new Date(entry.createdAt).toLocaleString(intlLocale())}
@@ -704,7 +706,7 @@ function TaxonomySection() {
                 <tr key={level.id} style={{ borderBottom: "1px solid var(--line)" }}>
                   <td style={{ padding: 8 }}>{type.name}</td>
                   <td style={{ padding: 8 }} className={shared.muted}>
-                    {type.type}
+                    {expertiseKindLabel(type.type)}
                   </td>
                   <td style={{ padding: 8 }}>{level.name}</td>
                   <td style={{ padding: 8 }}>
@@ -1160,8 +1162,8 @@ function GatewaySubSection() {
     <Card className="p-5">
       <p style={{ fontWeight: 700, marginBottom: 8 }}>Gateway routing table</p>
       <p className={shared.muted} style={{ marginBottom: 12 }}>
-        Live only -- a change here doesn&apos;t survive the gateway restarting (that still comes from the ECS task
-        definition&apos;s ROUTES env var). Use this for a temporary operational change, not a permanent one.
+        Live only: a change here is lost when the gateway restarts, which reloads the routes from its configuration.
+        Use this for a temporary operational change, not a permanent one.
       </p>
       <textarea value={currentJson} onChange={(e) => setDraft(e.target.value)} rows={14} style={{ ...modalInputStyle, fontFamily: "monospace" }} />
       <Button onClick={handleSave} status={updateRoutes.isPending ? "loading" : "idle"} loadingLabel="Saving…">
@@ -1183,7 +1185,7 @@ function AccessControlSection({ onNavigate }: { onNavigate: (s: Section) => void
           one place to manage every account, human or admin.
         </p>
         <Button type="button" variant="secondary" style={{ width: "auto" }} onClick={() => onNavigate("users")}>
-          Go to Users → Admin accounts
+          Manage admin accounts
         </Button>
       </Panel>
 
@@ -1229,9 +1231,9 @@ function AuditLogSection() {
                 <tr key={entry.id} style={{ borderBottom: "1px solid var(--line)" }}>
                   <td style={{ padding: 8 }}>{new Date(entry.createdAt).toLocaleString(intlLocale())}</td>
                   <td style={{ padding: 8 }}>{entry.adminUsername}</td>
-                  <td style={{ padding: 8 }}>{entry.action}</td>
+                  <td style={{ padding: 8 }}>{auditActionLabel(entry.action)}</td>
                   <td style={{ padding: 8 }}>
-                    {entry.targetType}:{entry.targetId}
+                    {targetTypeLabel(entry.targetType)} <span translate="no">{entry.targetId}</span>
                   </td>
                 </tr>
               ))}
@@ -1315,7 +1317,7 @@ function RevenueSection() {
               {rows.map((r) => (
                 <tr key={`${r.day}-${r.type}`} style={{ borderBottom: "1px solid var(--line)" }}>
                   <td style={{ padding: 8 }}>{r.day}</td>
-                  <td style={{ padding: 8 }} className={shared.muted}>{r.type}</td>
+                  <td style={{ padding: 8 }} className={shared.muted}>{paymentTypeLabel(r.type)}</td>
                   <td style={{ padding: 8 }}>{centsToRupees(r.totalFeeCents)}</td>
                   <td style={{ padding: 8 }}>{r.count}</td>
                 </tr>
@@ -1511,9 +1513,9 @@ function LoggingSection() {
             <tbody>
               {rows.map((s) => (
                 <tr key={s.service} style={{ borderBottom: "1px solid var(--line)" }}>
-                  <td style={{ padding: 8 }}>{s.service}</td>
+                  <td style={{ padding: 8 }} translate="no">{s.service}</td>
                   <td style={{ padding: 8 }}>
-                    {s.level ? <Pill tone="neutral">{s.level}</Pill> : <Pill tone="danger">unreachable</Pill>}
+                    {s.level ? <Pill tone="neutral"><span translate="no">{s.level}</span></Pill> : <Pill tone="danger">unreachable</Pill>}
                   </td>
                   <td style={{ padding: 8, display: "flex", gap: 6 }}>
                     {LOG_LEVELS.map((lvl) => (
@@ -1525,7 +1527,7 @@ function LoggingSection() {
                         disabled={setLevel.isPending || !s.level}
                         onClick={() => handleChange(s.service, lvl)}
                       >
-                        {lvl}
+                        <span translate="no">{lvl}</span>
                       </Button>
                     ))}
                   </td>

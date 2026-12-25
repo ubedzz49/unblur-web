@@ -8,6 +8,7 @@
 // there (a full run of ~800 strings into one language is roughly 1k of the 10k free daily neurons).
 //
 // Usage: GITHUB_MODELS_TOKEN=... node scripts/i18n-translate.mjs [code ...]
+// (add LOCAL_LLM_URL to fall back to a local model when Cloudflare is out of allowance)
 
 import fs from "node:fs";
 import path from "node:path";
@@ -80,6 +81,22 @@ async function viaCloudflare(messages) {
   return (await res.json()).choices[0].message.content;
 }
 
+// Last resort when the Cloudflare daily allowance is used up: any OpenAI-compatible server, such
+// as Ollama on this machine (LOCAL_LLM_URL=http://localhost:11434/v1/chat/completions,
+// LOCAL_LLM_MODEL=qwen2.5:7b). Smaller models translate a little less naturally, so the hosted
+// models stay first.
+async function viaLocal(messages) {
+  const url = process.env.LOCAL_LLM_URL;
+  if (!url) throw new Error("no LOCAL_LLM_URL");
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ model: process.env.LOCAL_LLM_MODEL || "qwen2.5:7b", messages, temperature: 0.2 }),
+  });
+  if (!res.ok) throw new Error(`local model ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  return (await res.json()).choices[0].message.content;
+}
+
 function parseReply(text) {
   const start = text.indexOf("{");
   const end = text.lastIndexOf("}");
@@ -95,6 +112,7 @@ export function acceptable(source, target) {
 }
 
 let gitHubWorks = true;
+let cloudflareWorks = true;
 
 // Strings go out numbered ({"1": "...", ...}) so the reply can't garble the English keys, and
 // with straight double quotes swapped for curly ones, which models otherwise forget to escape.
@@ -116,7 +134,16 @@ async function askModel(language, strings) {
       gitHubWorks = false;
     }
   }
-  if (reply === undefined) reply = await viaCloudflare(messages);
+  if (reply === undefined && cloudflareWorks) {
+    try {
+      reply = await viaCloudflare(messages);
+    } catch (err) {
+      if (!process.env.LOCAL_LLM_URL || !/cloudflare 429|no Cloudflare/.test(err.message)) throw err;
+      console.log(`  (${err.message.slice(0, 60)}; using the local model from here on)`);
+      cloudflareWorks = false;
+    }
+  }
+  if (reply === undefined) reply = await viaLocal(messages);
   const parsed = parseReply(reply);
   return Object.fromEntries(strings.map((s, i) => [s, parsed[String(i + 1)]]));
 }
