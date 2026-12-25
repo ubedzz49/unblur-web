@@ -93,7 +93,9 @@ const QUICK_VIEWS: { label: string; config: ChartConfig }[] = [
   { label: "Payment outcomes", config: { measure: "count", by: "status", split: null, chart: "pie" } },
 ];
 
-const PALETTE = ["var(--violet)", "var(--green)", "var(--gold)", "var(--blue)", "var(--coral)", "#f472b6", "#2dd4bf", "#a3e635", "var(--red)", "var(--dim)"];
+// Fixed series colours (the Tableau 10 set), not theme variables: some themes give two accents
+// nearly the same hue, and a chart needs every series to be told apart on light and dark alike.
+const PALETTE = ["#4e79a7", "#f28e2b", "#59a14f", "#e15759", "#76b7b2", "#edc948", "#b07aa1", "#ff9da7", "#9c755f", "#bab0ac"];
 
 // charts of categories (helpers, payers) keep the biggest few so they stay readable; the table keeps all
 const MAX_CHART_CATEGORIES = 15;
