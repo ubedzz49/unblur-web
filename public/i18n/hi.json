@@ -1254,7 +1254,7 @@
  "This session is recorded for quality and safety and automatically deleted an hour after it ends.": "यह सत्र गुणवत्ता और सुरक्षा के लिए रिकॉर्ड किया जाता है और समाप्ति के एक घंटे बाद स्वचालित रूप से हटाया जाता है।",
  "This session is recorded for quality and safety. The recording is kept for an hour after the session ends (longer if you report a problem), then deleted.": "यह सत्र गुणवत्ता और सुरक्षा के लिए रिकॉर्ड किया जाता है। रिकॉर्डिंग सत्र समाप्ति के बाद एक घंटे तक रखी जाती है (यदि आप कोई समस्या रिपोर्ट करते हैं तो लंबा), फिर हटाई जाती है।",
  "this session's clip was withdrawn": "इस सेशन की क्लिप वापस ले ली गई थी",
- "this session's recording has already been deleted. A session can be shared as a clip within 15 minutes of ending": "इस सेशन की रिकॉर्डिंग पहले ही हटा दी गई है। सेशन खत्म होने के 15 मिनट के अंदर ही उसे क्लिप के रूप में शेयर किया जा सकता है",
+ "this session's recording has already been deleted. A session can be shared as a clip within {0} minutes of ending": "इस सेशन की रिकॉर्डिंग पहले ही हटा दी गई है। सेशन खत्म होने के {0} मिनट के अंदर ही उसे क्लिप के रूप में शेयर किया जा सकता है",
  "This stops {0} from logging in with OTP or password. Their data and content stay intact, this only locks account access, and can be reversed with unblock.": "यह {0} को OTP या पासवर्ड से लॉगिन करने से रोकता है। उनका डेटा और कंटेंट सुरक्षित रहता है, केवल खाता पहुँच लॉक होती है, और अनब्लॉक से उलटा जा सकता है।",
  "this user": "यह उपयोगकर्ता",
  "This user has no email on file, so they can't be blocked this way.": "इस उपयोगकर्ता के पास कोई ईमेल दर्ज नहीं है, इसलिए उन्हें इस तरह ब्लॉक नहीं किया जा सकता।",

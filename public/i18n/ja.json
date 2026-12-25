@@ -1254,7 +1254,7 @@
  "This session is recorded for quality and safety and automatically deleted an hour after it ends.": "このセッションは品質と安全のために録音され、終了後1時間で自動的に削除されます。",
  "This session is recorded for quality and safety. The recording is kept for an hour after the session ends (longer if you report a problem), then deleted.": "このセッションは品質と安全のために録音されます。録画はセッション終了後1時間保持され、問題を報告した場合は長く保持されます。その後削除されます。",
  "this session's clip was withdrawn": "このセッションのクリップは取り下げられました",
- "this session's recording has already been deleted. A session can be shared as a clip within 15 minutes of ending": "このセッションの録画は既に削除されています。セッションは終了から15分以内にクリップとして共有できます",
+ "this session's recording has already been deleted. A session can be shared as a clip within {0} minutes of ending": "このセッションの録画は既に削除されています。セッションは終了から{0}分以内にクリップとして共有できます",
  "This stops {0} from logging in with OTP or password. Their data and content stay intact, this only locks account access, and can be reversed with unblock.": "{0} が OTP またはパスワードでログインできないようにします。データやコンテンツはそのままです。アカウントアクセスのみロックされ、解除で元に戻せます。",
  "this user": "このユーザー",
  "This user has no email on file, so they can't be blocked this way.": "このユーザーはメールを登録していないため、こうしてブロックできません",

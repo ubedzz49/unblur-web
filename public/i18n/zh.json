@@ -1254,7 +1254,7 @@
  "This session is recorded for quality and safety and automatically deleted an hour after it ends.": "本次会话会被记录以保证质量与安全，并在结束后自动删除一小时。",
  "This session is recorded for quality and safety. The recording is kept for an hour after the session ends (longer if you report a problem), then deleted.": "本次会话会被记录以保证质量与安全。录音在会话结束后保留一小时（如您报告问题则更久），随后删除。",
  "this session's clip was withdrawn": "本会话的剪辑已被撤回",
- "this session's recording has already been deleted. A session can be shared as a clip within 15 minutes of ending": "本会话的录制已被删除。会话可在结束后的15分钟内作为剪辑分享",
+ "this session's recording has already been deleted. A session can be shared as a clip within {0} minutes of ending": "本会话的录制已被删除。会话可在结束后的{0}分钟内作为剪辑分享",
  "This stops {0} from logging in with OTP or password. Their data and content stay intact, this only locks account access, and can be reversed with unblock.": "此操作阻止 {0} 使用 OTP 或密码登录。其数据与内容保持不变，仅锁定账户访问，可通过解封恢复。",
  "this user": "此用户",
  "This user has no email on file, so they can't be blocked this way.": "此用户未保存邮箱，无法通过此方式屏蔽。",

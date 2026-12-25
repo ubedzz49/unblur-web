@@ -1254,7 +1254,7 @@
  "This session is recorded for quality and safety and automatically deleted an hour after it ends.": "Sesi ini direkam untuk kualitas dan keamanan dan otomatis dihapus satu jam setelah berakhir.",
  "This session is recorded for quality and safety. The recording is kept for an hour after the session ends (longer if you report a problem), then deleted.": "Sesi ini direkam untuk kualitas dan keamanan. Rekamannya disimpan satu jam setelah sesi berakhir (lebih lama jika Anda melaporkan masalah), lalu dihapus.",
  "this session's clip was withdrawn": "clip sesi ini telah ditarik",
- "this session's recording has already been deleted. A session can be shared as a clip within 15 minutes of ending": "rekaman sesi ini telah dihapus. Sesi dapat dibagikan sebagai clip dalam 15 menit setelah selesai",
+ "this session's recording has already been deleted. A session can be shared as a clip within {0} minutes of ending": "rekaman sesi ini telah dihapus. Sesi dapat dibagikan sebagai clip dalam {0} menit setelah selesai",
  "This stops {0} from logging in with OTP or password. Their data and content stay intact, this only locks account access, and can be reversed with unblock.": "Ini menghentikan {0} masuk dengan OTP atau kata sandi. Data dan kontennya tetap utuh, ini hanya mengunci akses akun, dan dapat dibalik dengan unblock.",
  "this user": "pengguna ini",
  "This user has no email on file, so they can't be blocked this way.": "Pengguna ini tidak memiliki email di arsip, jadi tidak dapat diblokir dengan cara ini.",
