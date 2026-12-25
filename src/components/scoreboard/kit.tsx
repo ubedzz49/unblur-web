@@ -3,6 +3,13 @@ import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 
+// "Priya Menon" -> "PM", "Dr. Priya Menon" -> "PM", missing -> "?"
+export function initialsOf(name: string | null | undefined): string {
+  const words = (name ?? '').replace(/\b(dr|mr|mrs|ms|prof)\.?\s+/gi, '').trim().split(/\s+/).filter(Boolean)
+  if (words.length === 0) return '?'
+  return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase()
+}
+
 /* ----------------------------------------------------------------------------
  * Avatar — initials chip, optional gold "achievement" ring
  * -------------------------------------------------------------------------- */
