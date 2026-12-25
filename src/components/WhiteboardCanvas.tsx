@@ -33,6 +33,8 @@ const SEND_EVERY_MS = 120;
 // How often this side's drawing is saved for answer clips: the server only needs it by the end
 // of the call, so a few seconds keeps requests rare.
 const SAVE_EVERY_MS = 3000;
+const SAVE_TIMEOUT_MS = 10_000;
+const KEEPALIVE_MAX_BYTES = 60_000;
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
 // The board itself. Loaded only in the browser (Excalidraw needs the DOM), from inside the
@@ -123,29 +125,33 @@ export default function WhiteboardCanvas() {
 // last batch goes out with keepalive when the call ends, so leaving doesn't lose it. Returns the
 // function that queues changes.
 function useBoardLog(roomName: string, token: string | null) {
-  const logRef = useRef<BoardLog<unknown> | null>(null);
+  const logRef = useRef<BoardLog<{ id: string; version: number }> | null>(null);
   useEffect(() => {
     if (!roomName || !token) return;
-    const log = new BoardLog<unknown>(async (batch) => {
+    const log = new BoardLog<{ id: string; version: number }>(async (batch, final) => {
+      const body = JSON.stringify(batch);
+      // keepalive lets the last batch outlive the page, but browsers refuse keepalive bodies over
+      // 64 KB, so only a small final batch uses it; a request that hangs is given up and retried
       const res = await fetch(`${API_BASE}/boards/${encodeURIComponent(roomName)}/events`, {
         method: "POST",
         headers: { "content-type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify(batch),
-        keepalive: true,
+        body,
+        keepalive: final && body.length < KEEPALIVE_MAX_BYTES,
+        signal: AbortSignal.timeout(SAVE_TIMEOUT_MS),
       });
       // a refusal (not in this session, bad batch) won't get better by retrying
       if (res.status >= 500) throw new Error(`board save failed: ${res.status}`);
     });
     logRef.current = log;
     const timer = setInterval(() => void log.flush(), SAVE_EVERY_MS);
-    const onHide = () => void log.flush();
+    const onHide = () => void log.flush(true);
     window.addEventListener("pagehide", onHide);
     return () => {
       clearInterval(timer);
       window.removeEventListener("pagehide", onHide);
-      void log.flush();
+      void log.flush(true);
       if (logRef.current === log) logRef.current = null;
     };
   }, [roomName, token]);
-  return useCallback((elements: readonly unknown[]) => logRef.current?.add(elements), []);
+  return useCallback((elements: readonly { id: string; version: number }[]) => logRef.current?.add(elements), []);
 }
