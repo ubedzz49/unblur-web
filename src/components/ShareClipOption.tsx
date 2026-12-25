@@ -9,7 +9,7 @@ export function ShareClipOption({ helperName, checked, onChange }: { helperName:
       <span>
         Let others with the same doubt learn from this session.
         <span className="block text-xs text-muted-foreground">
-          A short audio clip of the explanation, if {helperName} allows clips. No names or faces, and you can withdraw it later.
+          A short clip of the explanation: the audio, and the whiteboard if it was used. Only if {helperName} allows clips. No names or faces, and you can withdraw it later.
         </span>
       </span>
     </label>

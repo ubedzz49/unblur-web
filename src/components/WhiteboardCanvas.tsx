@@ -6,7 +6,9 @@ import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import type { RemoteExcalidrawElement } from "@excalidraw/excalidraw/data/reconcile";
 import { useRoomContext } from "@livekit/components-react";
 import "@excalidraw/excalidraw/index.css";
-import { THEMES, isThemeId } from "@/lib/looks";
+import { useBoardTheme } from "./board-theme";
+import { useAuth } from "@/lib/auth-context";
+import { BoardLog } from "@/lib/board-log";
 import { useTranslation } from "@/lib/i18n/context";
 import { VersionTracker, WHITEBOARD_TOPIC, decodeMessage, encodeMessage } from "@/lib/whiteboard-sync";
 
@@ -28,6 +30,13 @@ const BOARD_LANGUAGES: Record<string, string> = {
 // stroke doesn't send a packet per mouse move.
 const SEND_EVERY_MS = 120;
 
+// How often this side's drawing is saved for answer clips: the server only needs it by the end
+// of the call, so a few seconds keeps requests rare.
+const SAVE_EVERY_MS = 3000;
+const SAVE_TIMEOUT_MS = 10_000;
+const KEEPALIVE_MAX_BYTES = 60_000;
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+
 // The board itself. Loaded only in the browser (Excalidraw needs the DOM), from inside the
 // LiveKit room so it can use the call's connection.
 export default function WhiteboardCanvas() {
@@ -37,6 +46,8 @@ export default function WhiteboardCanvas() {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const theme = useBoardTheme();
   const { localeCode } = useTranslation();
+  const { token } = useAuth();
+  const saveChanges = useBoardLog(room.name, token);
 
   const send = useCallback(
     (text: string) => {
@@ -51,8 +62,10 @@ export default function WhiteboardCanvas() {
     timer.current = null;
     if (!api) return;
     const changed = tracker.current.takeChanged(api.getSceneElementsIncludingDeleted());
-    if (changed.length > 0) send(encodeMessage({ type: "elements", elements: changed }));
-  }, [api, send]);
+    if (changed.length === 0) return;
+    send(encodeMessage({ type: "elements", elements: changed }));
+    saveChanges(changed);
+  }, [api, send, saveChanges]);
 
   const onChange = useCallback(() => {
     if (!timer.current) timer.current = setTimeout(flush, SEND_EVERY_MS);
@@ -108,18 +121,37 @@ export default function WhiteboardCanvas() {
   );
 }
 
-// The board follows the person's colour theme: dark themes get Excalidraw's dark mode.
-function useBoardTheme(): "light" | "dark" {
-  const [mode, setMode] = useState<"light" | "dark">("light");
+// Saves this side's changes to the server so a clip from the session can replay the board. The
+// last batch goes out with keepalive when the call ends, so leaving doesn't lose it. Returns the
+// function that queues changes.
+function useBoardLog(roomName: string, token: string | null) {
+  const logRef = useRef<BoardLog<{ id: string; version: number }> | null>(null);
   useEffect(() => {
-    const read = () => {
-      const id = document.documentElement.dataset.theme;
-      setMode(isThemeId(id) ? THEMES[id].mode : "dark");
+    if (!roomName || !token) return;
+    const log = new BoardLog<{ id: string; version: number }>(async (batch, final) => {
+      const body = JSON.stringify(batch);
+      // keepalive lets the last batch outlive the page, but browsers refuse keepalive bodies over
+      // 64 KB, so only a small final batch uses it; a request that hangs is given up and retried
+      const res = await fetch(`${API_BASE}/boards/${encodeURIComponent(roomName)}/events`, {
+        method: "POST",
+        headers: { "content-type": "application/json", Authorization: `Bearer ${token}` },
+        body,
+        keepalive: final && body.length < KEEPALIVE_MAX_BYTES,
+        signal: AbortSignal.timeout(SAVE_TIMEOUT_MS),
+      });
+      // a refusal (not in this session, bad batch) won't get better by retrying
+      if (res.status >= 500) throw new Error(`board save failed: ${res.status}`);
+    });
+    logRef.current = log;
+    const timer = setInterval(() => void log.flush(), SAVE_EVERY_MS);
+    const onHide = () => void log.flush(true);
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("pagehide", onHide);
+      void log.flush(true);
+      if (logRef.current === log) logRef.current = null;
     };
-    read();
-    const observer = new MutationObserver(read);
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => observer.disconnect();
-  }, []);
-  return mode;
+  }, [roomName, token]);
+  return useCallback((elements: readonly { id: string; version: number }[]) => logRef.current?.add(elements), []);
 }
