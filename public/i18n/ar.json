@@ -1254,7 +1254,7 @@
  "This session is recorded for quality and safety and automatically deleted an hour after it ends.": "يُسجَّل هذا الجلسة من أجل الجودة والسلامة، ويُحذف تلقائيًا بعد ساعة من انتهائها.",
  "This session is recorded for quality and safety. The recording is kept for an hour after the session ends (longer if you report a problem), then deleted.": "يُسجَّل هذا الجلسة من أجل الجودة والسلامة. يُحفظ التسجيل لمدة ساعة بعد انتهاء الجلسة (أطول إذا أبلغت عن مشكلة)، ثم يُحذف.",
  "this session's clip was withdrawn": "تم سحب مقطع هذه الجلسة",
- "this session's recording has already been deleted. A session can be shared as a clip within 15 minutes of ending": "تم حذف تسجيل هذه الجلسة بالفعل. يمكن مشاركة الجلسة كمقطع خلال 15 دقيقة من انتهائها",
+ "this session's recording has already been deleted. A session can be shared as a clip within {0} minutes of ending": "تم حذف تسجيل هذه الجلسة بالفعل. يمكن مشاركة الجلسة كمقطع خلال {0} دقيقة من انتهائها",
  "This stops {0} from logging in with OTP or password. Their data and content stay intact, this only locks account access, and can be reversed with unblock.": "يُوقف هذا {0} من تسجيل الدخول باستخدام OTP أو كلمة المرور. تبقى بياناته ومحتواه سليمة، يقتصر الأمر على قفل وصول الحساب، ويمكن إلغاء القفل لاحقًا.",
  "this user": "هذا المستخدم",
  "This user has no email on file, so they can't be blocked this way.": "هذا المستخدم لا يملك بريدًا إلكترونيًا مسجَّلاً، لذا لا يمكن حظره بهذه الطريقة.",
